@@ -51,7 +51,7 @@ function satir(tip: 'checkbox' | 'radio', kod: string, ad: string, etiket: strin
 
 function tahlilSatiri(kod: string): HTMLElement {
   const t = veri.tahliller.find((x) => x.kod === kod)!;
-  const etiket = t.durum === 'dahil' || t.kat === 0 ? 'Ayrıca istenemez' : t.durum === 'ayri' && t.kat !== null ? 'Ayrıca ücret istenebilir' : 'Duruma göre değişir';
+  const etiket = t.durum === 'dahil' || t.kat === 0 ? 'Ayrıca ücret istenemez' : t.durum === 'ayri' && t.kat !== null ? 'Ayrıca ücret istenebilir' : 'Duruma göre değişir';
   return satir('checkbox', kod, adlar.get(kod) ?? t.ad, etiket, durum.tahliller.has(kod), (acik) => {
     if (acik) durum.tahliller.add(kod); else durum.tahliller.delete(kod);
     tahlilleriCiz();
@@ -118,7 +118,7 @@ function ciz() {
   $('devletAciklama').hidden = islemMi;
 
   const yerAdi = durum.sinif === 'OTM' ? 'Tıp merkezinde' : 'Özel hastanede';
-  $('qSonuc').textContent = islemMi ? 'En fazla istenebilecek ilave ücret' : `${yerAdi} en fazla ödeyeceğiniz tutar`;
+  $('qSonuc').textContent = islemMi ? 'En fazla istenebilecek ilave ücret' : `${yerAdi} en fazla ödemeniz gereken tutar`;
   $('qOdenen').textContent = islemMi ? 'Sizden ne kadar ilave ücret alındı?' : 'Toplam ne kadar ödediniz?';
 
   const esas = sonucAl(durum.sinif);
@@ -139,8 +139,6 @@ function ciz() {
 
   const pay = kurallar.katilimPayi;
   const muayeneSayisi = $<HTMLSelectElement>('ikinci').value ? 2 : 1;
-  $('ozel').textContent = esas && tutarVar ? tl(toplam) : '–';
-  $('ozelNot').textContent = islemMi ? 'İlave ücret, oda ücreti hariç' : 'İlave ücret ve katılım payı';
   $('devlet').textContent = istisnai ? 'Hastaneye sorun' : islemMi ? '0 TL' : `${pay.devletIkinci * muayeneSayisi} veya ${pay.devletUcuncu * muayeneSayisi} TL`;
   $('devletNot').textContent = istisnai ? 'İstisnai listedeki işlem için devlet hastanesi de ilave ücret isteyebilir.' : islemMi ? 'Devlet hastanesi bu işlem için ilave ücret alamaz.' : 'Yalnızca muayene katılım payı. Tahliller için ilave ücret yok.';
 
@@ -249,7 +247,7 @@ function kur() {
   };
   ayniyiKapat();
   const enCokFark = Math.max(...veri.branslar.map((b) => b.tutar.OH3 - b.tutar.OH2)) * 2 * (1 + kurallar.kdvYuzde / 100);
-  $('yerNotu').textContent = `İki tür özel hastane arasındaki fark muayenede en çok ${Math.round(enCokFark)} TL. Vakıf üniversitesi hastaneleri bu hesapta yok.`;
+  $('yerNotu').textContent = `İki tür özel hastane arasındaki fark muayenede en çok ${Math.round(enCokFark)} TL’dir.`;
   for (const g of ISLEMLER) {
     const ul = el('ul', undefined, 'list');
     ul.append(...g.islemler.map(([kod]) => islemSatiri(kod)));
