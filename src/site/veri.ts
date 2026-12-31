@@ -1,6 +1,6 @@
 import type { Veri } from '../motor/tipler.ts';
 
-export interface Dizin { sonDenetim: string; surumler: { yururluk: string; dosya: string; ozet: string }[] }
+export interface Dizin { sonDenetim: string; sutTarihi: string; surumler: { yururluk: string; dosya: string; ozet: string }[] }
 
 /** Hizmet tarihinde yürürlükte olan en son sürüm. Yoksa null. */
 export function surumSec(d: Dizin, tarih: string): Dizin['surumler'][number] | null {

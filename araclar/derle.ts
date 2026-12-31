@@ -32,7 +32,7 @@ export function derle(h: HamListeler, e: ElleDosyalar): Omit<Veri, 'yururluk' | 
     const ayri = a2Kod.has(x.kod) || a2Baslik.has(baslikAnahtari(x.baslik));
     const durum = ayri ? 'ayri' : c || haric.has(x.kod) ? 'belirsiz' : dahilKod.has(x.kod) || dahilBaslik.has(baslikAnahtari(x.baslik)) ? 'dahil' : null;
     if (durum === null) continue;
-    tahliller.push({ kod: x.kod, ad: x.ad, puan: ayri && c ? c.puan : x.puan, durum, kat: temelKat(x.kod) });
+    tahliller.push({ kod: x.kod, ad: x.ad, puan: !c ? x.puan : ayri ? c.puan : Math.max(c.puan, x.puan), durum, kat: temelKat(x.kod) });
   }
 
   // Türkçe küçük harfe çevirmeden /i bayrağı "KONJENİTAL" sözcüğünü kaçırır.

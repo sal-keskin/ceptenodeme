@@ -16,10 +16,19 @@ test('fazla ödeme tabloda yazar', () => {
 test('sınır içindeyken fazla tutar satırı yoktur', () => {
   assert.equal(yaz({}, { odenen: 100 }).tablo.at(-1)![0], 'Alınan tutar');
 });
-test('hesaplanamayan durumda tutar iddiası yoktur', () => {
-  const d = yaz({ tekrar: true }, { odenen: 500000 });
+test('tutarı listede olmayan bölümde tutar iddiası yoktur', () => {
+  const d = yaz({ brans: '4800' }, { odenen: 500000 });
   assert.equal(d.tablo.length, 0);
   assert.match(d.giris[2], /Kurumunuzca incelenmesini/);
+});
+test('belirsiz kalem yıldızlanır ve en yüksek tutarla karşılaştırılır', () => {
+  const d = yaz({ tekrar: true }, { odenen: 500000 });
+  assert.deepEqual(d.tablo[0], ['Muayene *', '435,60 TL']);
+  assert.deepEqual(d.tablo.at(-1), ['Fazla alınan tutar', '4.564,40 TL']);
+  assert.match(d.giris.at(-1)!, /hiç ilave ücret alınamıyor olabilir/);
+});
+test('eski tarihli hizmette kullanılan liste yazılır', () => {
+  assert.match(yaz({}, { listeTarihi: '01.01.2027' }).giris[3], /01\.01\.2027 tarihli liste/);
 });
 test('dayanaklar duruma göre değişir', () => {
   const metin = (d: { dayanaklar: string[] }) => d.dayanaklar.join('\n');

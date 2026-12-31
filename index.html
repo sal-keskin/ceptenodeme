@@ -10,7 +10,7 @@
 </head>
 <body>
 <main>
-<p class="note">Deneme sürümüdür, resmî SGK sitesi değildir. <span id="kaynak">Listeler yükleniyor…</span></p>
+<p class="rozetler" id="kaynak"><span class="rozet">SUT tarihi <b id="sutTarihi">…</b></span><span class="rozet" id="gRozet">Son güncelleme <b id="guncelleme">…</b></span></p>
 <h1>Özel hastane sizden en fazla ne kadar isteyebilir?</h1>
 <p class="soft">Özel sağlık hizmetlerinde sizden istenebilecek bir üst sınır vardır. Aşağıdaki soruları yanıtlayın ve hızlıca hesaplayın.</p>
 
@@ -52,18 +52,25 @@
 <section class="card" id="pet"><details id="ac"><summary>Dilekçe örneğini göster</summary>
 <p class="soft small">Yukarıdaki bilgilerle hazırlanır. Boş alanları doldurun, yazdırıp imzalayın. Yazdıklarınız bu cihazdan çıkmaz.</p>
 <div class="f"><label>Adınız soyadınız<input type="text" id="adSoyad" autocomplete="name"></label><label>İl<input type="text" id="il"></label><label>Hastanenin adı<input type="text" id="hastane"></label><label>Hizmet tarihi<input type="date" id="tarih"></label></div>
+<p class="soft small" id="tarihNotu" aria-live="polite" hidden></p>
 <label class="secenek"><input type="checkbox" id="onay"> İlave ücret için yazılı onayım alınmadı</label>
 <div id="doc"></div>
 <div class="acts"><button type="button" class="primary" id="yazdir">Yazdır veya PDF kaydet</button><button type="button" id="kopyala">Metni kopyala</button></div>
 <p class="soft small alt">Sonuç alamazsanız tüketici hakem heyetine de başvurabilirsiniz.</p></details></section>
 
 <section class="card"><h2>Bu hesap neye dayanıyor?</h2>
-<figure><a href="https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=17229&amp;MevzuatTur=9&amp;MevzuatTertip=5"><img src="/mevzuat-sut-1-9.jpg" width="1128" height="409" alt="Sağlık Uygulama Tebliği’nin ilave ücreti düzenleyen 1.9.1 maddesinin ekran görüntüsü"></a><figcaption>Sağlık Uygulama Tebliği, madde 1.9.1. Mevzuat Bilgi Sistemi, 31 Aralık 2026.</figcaption></figure>
+<figure><a href="https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=17229&amp;MevzuatTur=9&amp;MevzuatTertip=5"><img src="/mevzuat-sut-1-9.jpg" width="1128" height="409" alt="Sağlık Uygulama Tebliği’nin ilave ücreti düzenleyen 1.9.1 maddesinin ekran görüntüsü"></a><figcaption>Sağlık Uygulama Tebliği, madde 1.9.1. Mevzuat Bilgi Sistemi, 31 Aralık 2026.<span id="listeTarihi"></span></figcaption></figure>
 <div class="links">
 <a href="https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=17229&amp;MevzuatTur=9&amp;MevzuatTertip=5">Tebliğin güncel metni<span aria-hidden="true">›</span></a>
 <a href="https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/9.5.17229-ek.zip">SGK fiyat listeleri (ZIP)<span aria-hidden="true">›</span></a>
-<a href="https://khgm.saglik.gov.tr/TR-40231/fiyat-tarifeleri.html">Kamu hastaneleri fiyat tarifeleri<span aria-hidden="true">›</span></a>
-<a href="https://gss.sgk.gov.tr/SaglikHizmetSunuculari/pages/ilaveUcretHesaplama.faces">SGK’nın kendi hesaplama ekranı<span aria-hidden="true">›</span></a></div></section>
+<a href="https://khgm.saglik.gov.tr/TR-40231/fiyat-tarifeleri.html">Kamu hastaneleri fiyat tarifeleri<span aria-hidden="true">›</span></a></div></section>
+
+<section class="card" aria-labelledby="qSgk"><h2 id="qSgk">Aynı hesabı SGK ekranında yapın</h2>
+<div id="sgkSecim"></div>
+<ol class="adimlar bilgisayar"><li>Bu düğmeyi yer imleri çubuğuna sürükleyin. Bir kez yapmanız yeterli.<br><a class="btn surukle" id="betik" draggable="true">SGK’ya aktar</a></li><li>Aşağıdan SGK ekranını açın.</li><li>Açılan sayfada yer imine tıklayın. Seçimleriniz girilir ve hesaplanır.</li></ol>
+<p class="soft small telefon">Telefonda SGK ekranını açıp yukarıdaki seçimleri elle girin.</p>
+<a class="btn primary" id="sgkAc" target="_blank" rel="noopener">SGK ekranını aç</a>
+<p class="soft small alt" id="sgkNot"></p></section>
 </main>
 <script type="module" src="/src/site/main.ts"></script>
 </body>

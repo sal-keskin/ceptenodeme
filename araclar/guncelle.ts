@@ -18,9 +18,11 @@ for (const k of [HEDEF, `${KAYNAK}/ham`, `${KAYNAK}/metin`]) mkdirSync(k, { recu
 rmSync(UYARI, { force: true });
 const uyarilar: string[] = [];
 const dizinYolu = `${HEDEF}/dizin.json`;
-const dizin: Dizin = existsSync(dizinYolu) ? oku(dizinYolu) : { sonDenetim: '', surumler: [] };
+const dizin: Dizin = existsSync(dizinYolu) ? oku(dizinYolu) : { sonDenetim: '', sutTarihi: '', surumler: [] };
 
-for (const [ad, metin] of Object.entries(await kuralMetinleri())) {
+const bugun = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' });
+const { sutTarihi, metinler } = await kuralMetinleri(bugun);
+for (const [ad, metin] of Object.entries(metinler)) {
   const yol = `${KAYNAK}/metin/${ad}.txt`;
   const eski = existsSync(yol) ? readFileSync(yol, 'utf8') : null;
   if (eski !== null && eski !== metin) uyarilar.push(`Kural metni değişti: ${ad}. Farkı git geçmişinde inceleyin; src/veri/kurallar.json kendiliğinden değişmez.`);
@@ -52,7 +54,8 @@ if (onceki?.ozet !== ozet) {
     console.log(`Yayımlandı: ${dosya} (${yeni.branslar.length} bölüm, ${yeni.tahliller.length} tahlil, ${yeni.ameliyatlar.length} işlem)`);
   }
 }
-dizin.sonDenetim = new Date().toISOString().slice(0, 10);
+dizin.sonDenetim = bugun;
+dizin.sutTarihi = sutTarihi;
 writeFileSync(dizinYolu, JSON.stringify(dizin, null, 2) + '\n');
 if (uyarilar.length) writeFileSync(UYARI, uyarilar.map((u) => `- ${u}`).join('\n') + '\n');
 console.log(uyarilar.length ? uyarilar.join('\n') : 'Uyarı yok.');

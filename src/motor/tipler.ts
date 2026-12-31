@@ -33,7 +33,8 @@ export interface Secim {
   tekrar: boolean;
 }
 
+/** `belirsiz`: ust, olası en yüksek tutardır; duruma göre hiç istenemiyor olabilir. */
 export interface Kalem { ad: string; durum: 'tutar' | 'istenemez' | 'belirsiz'; ust: number; kat: Kat }
 
 /** Bütün tutarlar kuruştur. */
-export interface Sonuc { kalemler: Kalem[]; ust: number; kesin: boolean }
+export interface Sonuc { kalemler: Kalem[]; ust: number; /** Belirsiz kalem yok. */ kesin: boolean; /** Listede tutarı olmayan kalem var, üst sınır verilemez. */ eksik: boolean }

@@ -5,6 +5,8 @@ export interface DilekceGirdisi {
   adSoyad: string; il: string; hastane: string; tarih: string;
   amac: 'muayene' | 'islem'; bolum: string;
   sonuc: Sonuc; odenen: number | null; onayAlinmadi: boolean;
+  /** Hizmet, kullanılan listeden önceyse listenin yürürlük tarihi (GG.AA.YYYY). */
+  listeTarihi?: string;
 }
 
 export interface Dilekce { baslik: string; giris: string[]; tablo: [string, string][]; dayanaklar: string[]; talep: string; ekler: string; imza: string[] }
@@ -13,7 +15,7 @@ const bos = (deger: string, yer: string) => deger.trim() || `[${yer}]`;
 
 export function dilekceYaz(g: DilekceGirdisi): Dilekce {
   const { sonuc } = g;
-  const fazla = sonuc.kesin && g.odenen !== null ? Math.max(0, g.odenen - sonuc.ust) : 0;
+  const fazla = !sonuc.eksik && g.odenen !== null ? Math.max(0, g.odenen - sonuc.ust) : 0;
   const tarih = g.tarih ? g.tarih.split('-').reverse().join('.') : '[tarih]';
   const yer = bos(g.hastane, 'hastanenin adı');
   const olay = g.amac === 'islem'
@@ -23,9 +25,11 @@ export function dilekceYaz(g: DilekceGirdisi): Dilekce {
 
   const giris = ['Konu: Alınan ilave ücretin incelenmesi ve fazla alınan tutarın iadesi talebi', `${olay} Benden ilave ücret olarak ${odenen} alındı.`];
   const tablo: [string, string][] = [];
-  if (sonuc.kesin) {
+  if (!sonuc.eksik) {
     giris.push('Sağlık Uygulama Tebliği (SUT) ve eki listelere göre alınabilecek en yüksek ilave ücreti aşağıdaki gibi hesapladım:');
-    for (const k of sonuc.kalemler) tablo.push([k.ad, k.durum === 'istenemez' ? 'Alınamaz' : tl(k.ust)]);
+    if (g.listeTarihi) giris.push(`Hesapta ${g.listeTarihi} tarihli liste kullanılmıştır. Hizmet tarihindeki tutarların Kurumunuzca esas alınmasını istiyorum.`);
+    if (!sonuc.kesin) giris.push('Yıldızlı (*) kalem için olası en yüksek tutarı yazdım. Bu kalem için hiç ilave ücret alınamıyor olabilir; bunun da incelenmesini istiyorum.');
+    for (const k of sonuc.kalemler) tablo.push([k.durum === 'belirsiz' ? `${k.ad} *` : k.ad, k.durum === 'istenemez' ? 'Alınamaz' : tl(k.ust)]);
     tablo.push(['Toplam üst sınır', tl(sonuc.ust)], ['Alınan tutar', odenen]);
     if (fazla > 0) tablo.push(['Fazla alınan tutar', tl(fazla)]);
   } else {

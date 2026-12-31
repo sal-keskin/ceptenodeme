@@ -35,13 +35,21 @@ export function bolumAl(metin: string, bas: RegExp, bit: RegExp): string {
   return metin.slice(i, i + 10 + j).trim();
 }
 
-export async function kuralMetinleri(): Promise<Record<string, string>> {
+/** Metne işlenmiş en yeni Resmî Gazete değişikliği, YYYY-AA-GG. Gelecek tarih yazım hatası sayılır. */
+export function sutTarihiBul(metin: string, bugun: string): string {
+  const t = [...metin.matchAll(/RG-\s?(\d{1,2})\/(\d{1,2})\/(\d{4})/g)]
+    .map((m) => `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`).filter((x) => x <= bugun).sort();
+  if (!t.length) throw new Error('SUT metninde Resmî Gazete tarihi bulunamadı');
+  return t.at(-1)!;
+}
+
+export async function kuralMetinleri(bugun: string): Promise<{ sutTarihi: string; metinler: Record<string, string> }> {
   const [sut, kanun] = await Promise.all([SUT, KANUN].map(async (a) => duzMetin(await (await getir(a)).text())));
-  return {
+  return { sutTarihi: sutTarihiBul(sut, bugun), metinler: {
     'sut-1.8.1': bolumAl(sut, /1\.8\.1 ?- ?Ayakta tedavide/, /1\.8\.2 ?- ?Ayakta/),
     'sut-1.9': bolumAl(sut, /1\.9 ?- ?İlave ücret/, /1\.10 ?- ?Sağlık rapor/),
     'sut-2.2-katsayi': bolumAl(sut, /\(15\) \(Değişik:RG-[^)]*\) ?\(94\) ?Kurumca finansmanı sağlanan/, /\(16\) \(Değişik/),
     'sut-2.2.1.B-1': bolumAl(sut, /2\.2\.1\.B-1 ?- ?Ayakta tedavilerde ödeme/, /2\.2\.1\.B-2 ?- ?Hizmet/),
     '5510-73': bolumAl(kanun, /MADDE 73- ?\(Değişik/, /MADDE 74-/),
-  };
+  } };
 }

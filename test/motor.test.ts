@@ -26,6 +26,12 @@ test('K6: muayeneye dahil tahlil ayrıca istenemez', () => {
   assert.equal(s.kalemler[1].durum, 'istenemez');
   assert.equal(s.ust, 43560);
 });
+test('belirsiz durumlarda olası en yüksek tutar verilir', () => {
+  const t = hesapla(secim({ tekrar: true }), veri, k);
+  assert.deepEqual([t.ust, t.kesin, t.eksik], [43560, false, false]);
+  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P700640' }), veri, k).ust, 652300);
+  assert.equal(hesapla(secim({ brans: '4800' }), veri, k).eksik, true);
+});
 test('K6a ve belirsiz durumlar sonucu kesin olmaktan çıkarır', () => {
   assert.equal(hesapla(secim({ tahliller: ['700810'] }), veri, k).kesin, false);
   assert.equal(hesapla(secim({ tekrar: true }), veri, k).kesin, false);
