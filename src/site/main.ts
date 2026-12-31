@@ -200,7 +200,7 @@ function dilekceCiz(sonuc: Sonuc | null, odenen: number | null) {
   kap.replaceChildren();
   if (!sonuc) { kap.append(el('p', 'Dilekçe için önce yapılan işlemi seçin.')); return; }
   const d = dilekceYaz({
-    adSoyad: giris('adSoyad').value, il: giris('il').value, hastane: giris('hastane').value, tarih: giris('tarih').value,
+    adSoyad: giris('adSoyad').value, il: giris('il').value, hastane: giris('hastane').value, tarih: giris('tarih').value, bugun: gun(bugun),
     amac: durum.amac, bolum: $<HTMLSelectElement>('bolum').selectedOptions[0]?.text ?? '', sonuc, odenen, onayAlinmadi: giris('onay').checked,
     ikinciBolum: $<HTMLSelectElement>('ikinci').value ? $<HTMLSelectElement>('ikinci').selectedOptions[0].text : undefined,
     listeTarihi: listedenOnce ? gun(veri.yururluk) : undefined,
@@ -221,6 +221,18 @@ function dilekceCiz(sonuc: Sonuc | null, odenen: number | null) {
   const imza = el('p', d.imza.join('\n'));
   imza.style.whiteSpace = 'pre-line';
   kap.append(el('p', 'Dayanaklar:'), l, el('p', d.talep), el('p', d.ekler), imza);
+}
+
+/** A4'e sığana kadar yazıyı küçültür. 8 punto altına inmez, okunmaz olur. */
+function kagidaSigdir() {
+  $<HTMLDetailsElement>('ac').open = true;
+  const kap = $('doc');
+  kap.classList.add('kagit');
+  const a4 = (297 / 25.4) * 96 - 2;
+  for (let punto = 12; punto >= 8; punto -= 0.25) {
+    kap.style.setProperty('--punto', `${punto}pt`);
+    if (kap.offsetHeight <= a4) break;
+  }
 }
 
 async function tarihDegisti() {
@@ -285,6 +297,8 @@ function kur() {
   for (const id of ['muaf', 'tekrar', 'dogumsal', 'onay']) $(id).addEventListener('change', ciz);
   for (const id of ['odenen', 'adSoyad', 'il', 'hastane']) $(id).addEventListener('input', ciz);
   $('tarih').addEventListener('change', tarihDegisti);
+  addEventListener('beforeprint', kagidaSigdir);
+  addEventListener('afterprint', () => $('doc').classList.remove('kagit'));
   $('yazdir').addEventListener('click', () => window.print());
   $('kopyala').addEventListener('click', async () => {
     const b = $('kopyala');

@@ -116,6 +116,23 @@ test('yalnız klavyeyle tahlil seçilir ve odak kaybolmaz', async ({ page }) => 
   await expect(page.locator('#tahliller input').first()).toBeFocused();
 });
 
+test('dilekçe çok kalemle de tek A4 sayfaya sığar', async ({ page }) => {
+  await page.locator('#bolum').selectOption({ label: 'Çocuk Endokrinolojisi ve Metabolizma Hastalıkları' });
+  for (const d of await page.locator('.ek > summary').all()) if (await d.isVisible()) await d.click();
+  await page.locator('#ikinci').selectOption({ label: 'İç Hastalıkları' });
+  await page.locator('#tekrar').check();
+  for (const l of ['#tahliller', '#standart']) for (let i = 0; i < await page.locator(`${l} input`).count(); i++) await page.locator(`${l} input`).nth(i).check();
+  await page.locator('#tahlilAra').fill('MRG');
+  for (let i = 0; i < 12; i++) await page.locator('#tahlilSonuc input').nth(i).check();
+  await page.locator('#odenen').fill('90.000');
+  await page.locator('#onay').check();
+  await page.locator('#tarih').fill('2026-11-01');
+  await page.emulateMedia({ media: 'print' });
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g)).toHaveLength(1);
+  expect(parseFloat(await page.locator('#doc').evaluate((e: HTMLElement) => e.style.getPropertyValue('--punto')))).toBeGreaterThanOrEqual(8);
+});
+
 for (const genislik of [375, 1280])
   test(`${genislik} px: taşma ve erişilebilirlik sorunu yok`, async ({ page }) => {
     await page.setViewportSize({ width: genislik, height: 800 });

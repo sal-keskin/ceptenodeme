@@ -4,6 +4,8 @@ import { tl } from '../motor/para.ts';
 export interface DilekceGirdisi {
   adSoyad: string; il: string; hastane: string; tarih: string;
   amac: 'muayene' | 'islem'; bolum: string;
+  /** Dilekçenin tarihi, GG.AA.YYYY. */
+  bugun: string;
   sonuc: Sonuc; odenen: number | null; onayAlinmadi: boolean;
   ikinciBolum?: string;
   /** Hizmet, kullanılan listeden önceyse listenin yürürlük tarihi (GG.AA.YYYY). */
@@ -30,7 +32,10 @@ export function dilekceYaz(g: DilekceGirdisi): Dilekce {
     giris.push('Sağlık Uygulama Tebliği (SUT) ve eki listelere göre alınabilecek en yüksek ilave ücreti aşağıdaki gibi hesapladım:');
     if (g.listeTarihi) giris.push(`Hesapta ${g.listeTarihi} tarihli liste kullanılmıştır. Hizmet tarihindeki tutarların Kurumunuzca esas alınmasını istiyorum.`);
     if (!sonuc.kesin) giris.push('Yıldızlı (*) kalem için olası en yüksek tutarı yazdım. Bu kalem için hiç ilave ücret alınamıyor olabilir; bunun da incelenmesini istiyorum.');
-    for (const k of sonuc.kalemler) tablo.push([k.durum === 'belirsiz' ? `${k.ad} *` : k.ad, k.durum === 'istenemez' ? 'Alınamaz' : tl(k.ust)]);
+    // Ayrıca ücret istenemeyen tahliller tek satırda toplanır; dilekçe böyle tek sayfada kalır.
+    const dahil = sonuc.kalemler[0].durum === 'istenemez' ? [] : sonuc.kalemler.filter((k) => k.durum === 'istenemez');
+    for (const k of sonuc.kalemler) if (dahil.length < 2 || !dahil.includes(k)) tablo.push([k.durum === 'belirsiz' ? `${k.ad} *` : k.ad, k.durum === 'istenemez' ? 'Alınamaz' : tl(k.ust)]);
+    if (dahil.length > 1) tablo.push([`Muayeneye dahil olanlar: ${dahil.map((k) => k.ad).join(', ')}`, 'Alınamaz']);
     if (sonuc.katilim) tablo.push(['Muayene katılım payı', tl(sonuc.katilim)]);
     tablo.push(['Toplam üst sınır', tl(sonuc.ust + sonuc.katilim)], ['Alınan tutar', odenen]);
     if (fazla > 0) tablo.push(['Fazla alınan tutar', tl(fazla)]);
@@ -58,6 +63,6 @@ export function dilekceYaz(g: DilekceGirdisi): Dilekce {
     giris, tablo, dayanaklar,
     talep: 'Hastanenin bu başvuruma ilişkin Kuruma bildirdiği işlemlerin incelenmesini, fazla alınan tutarın tarafıma iadesinin sağlanmasını, aykırılık belirlenirse gerekli işlemin yapılmasını ve sonucun 3071 sayılı Kanun’un 7. maddesi uyarınca otuz gün içinde bildirilmesini arz ederim.',
     ekler: 'Ekler: Fatura veya fiş, ödeme belgesi, hizmet dökümü, varsa imzalanan onay formu',
-    imza: ['Tarih: [bugünün tarihi]', `Ad soyad: ${bos(g.adSoyad, 'adınız soyadınız')}`, 'T.C. kimlik no: [elle yazınız]', 'Adres ve telefon: [elle yazınız]', 'İmza:'],
+    imza: [`Tarih: ${g.bugun}`, `Ad soyad: ${bos(g.adSoyad, 'adınız soyadınız')}`, `T.C. kimlik no: ${'.'.repeat(40)}`, `Adres: ${'.'.repeat(90)}`, `Telefon: ${'.'.repeat(40)}`, 'İmza:'],
   };
 }
