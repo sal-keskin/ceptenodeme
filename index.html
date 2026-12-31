@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Özel hastanenin sizden en fazla ne kadar ilave ücret isteyebileceğini hesaplayın.">
+<title>İlave ücret hesaplama</title>
+<link rel="stylesheet" href="/src/site/stil.css">
+</head>
+<body>
+<main>
+<p class="note">Resmî SGK sitesi değildir. <span id="kaynak">Listeler yükleniyor…</span></p>
+<h1>Özel hastane sizden en fazla ne kadar isteyebilir?</h1>
+<p class="soft">Özel sağlık hizmetlerinde sizden istenebilecek bir üst sınır vardır. Aşağıdaki soruları yanıtlayın ve hızlıca hesaplayın.</p>
+
+<section class="card"><details><summary>İlave ücret hiç alınamayan durumlar</summary>
+<ul><li>Acil hâller (yeşil alan muayenesi hariç)</li><li>Yoğun bakım ve yanık tedavisi</li><li>Kanser tedavisi (ışın, ilaç, radyoizotop)</li><li>Yenidoğan bebeğe verilen hizmetler</li><li>Organ, doku ve kök hücre nakli</li><li>Doğumsal anomali ameliyatları</li><li>Hemodiyaliz, kalp ve damar ameliyatları</li><li>Şeref aylığı, nakdi tazminat aylığı, harp malullüğü aylığı alanlar, terörle mücadele kapsamında aylık alanlar ve bakmakla yükümlü oldukları kişiler</li></ul>
+<label class="secenek alt"><input type="checkbox" id="muaf"> Bu durumlardan biri bana uyuyor</label></details></section>
+
+<section class="card" aria-labelledby="qYer"><h2 id="qYer">Nereye gittiniz?</h2>
+<div class="seg" id="yer"><button type="button" data-v="hastane">Özel hastane</button><button type="button" data-v="tip-merkezi">Tıp merkezi</button></div>
+<div id="kBasamak" class="alt"><p class="soft small" id="qBas">Hastane kaçıncı basamak? Danışmaya sorabilirsiniz.</p>
+<div class="seg uc" id="basamak" role="group" aria-labelledby="qBas"><button type="button" data-v="?">Bilmiyorum</button><button type="button" data-v="2">İkinci</button><button type="button" data-v="3">Üçüncü</button></div></div></section>
+
+<section class="card" aria-labelledby="qAmac"><h2 id="qAmac">Ne için gittiniz?</h2>
+<div class="seg" id="amac"><button type="button" data-v="muayene">Muayene</button><button type="button" data-v="islem">Doğum veya işlem</button></div></section>
+
+<section class="card" id="kBolum"><h2><label for="bolum">Hangi bölüm?</label></h2><select id="bolum"></select>
+<label class="secenek alt"><input type="checkbox" id="tekrar"> Son 10 günde aynı hastanede bu bölüme ya da aynı gün başka bir bölüme de gittim</label></section>
+
+<section class="card" id="kTahlil" aria-labelledby="qTah"><h2 id="qTah">Muayene dışında ne yapıldı?</h2><p class="soft small" id="ipucu"></p>
+<ul class="list" id="tahliller"></ul>
+<label class="soft small" for="tahlilAra">Listede yoksa arayın</label><input type="text" id="tahlilAra" autocomplete="off" placeholder="Örneğin MR"><ul class="list" id="tahlilSonuc"></ul><p class="soft small" id="tahlilYok" aria-live="polite"></p></section>
+
+<section class="card" id="kIslem" hidden aria-labelledby="qIsl"><h2 id="qIsl">Hangi işlem yapıldı?</h2><p class="soft small">Sık yapılan işlemler. Birini seçin.</p>
+<div id="islemler"></div>
+<label class="soft small" for="islemAra">Listede yoksa arayın</label><input type="text" id="islemAra" autocomplete="off" placeholder="Örneğin fıtık"><ul class="list" id="islemSonuc"></ul><p class="soft small" id="islemYok" aria-live="polite"></p>
+<label class="secenek alt"><input type="checkbox" id="dogumsal"> Doğuştan gelen bir sorun için yapıldı</label></section>
+
+<section class="card answer" aria-labelledby="qSonuc"><p class="soft" id="qSonuc" style="margin:0">En fazla istenebilecek ilave ücret</p><div id="ust" aria-live="polite"></div><div id="dokum"></div></section>
+
+<section class="card"><h2>Devlet hastanesinde ne öderdiniz?</h2>
+<div class="cmp"><div><span class="soft small">Özelde en fazla</span><strong id="ozel"></strong><span class="soft small" id="ozelNot"></span></div>
+<div><span class="soft small">Devlette</span><strong id="devlet"></strong><span class="soft small" id="devletNot"></span></div></div>
+<p class="soft small alt" id="devletAciklama">Yalnızca SGK’lılar içindir. Devlet hastanesinde 50 TL, eğitim ve araştırma hastanesi ile devlet üniversitesinde 90 TL’dir. Bu ücretler çoğu zaman veznede değil eczanede alınır ya da maaşınızdan kesilir. Aile hekiminiz sevk ettiyse bu ücretlerin yarısı alınır. Öğretim üyesi (hoca) muayeneleri ayrı ücretlendirilebilir.</p></section>
+
+<section class="card"><h2><label for="odenen">Sizden ne kadar ilave ücret alındı?</label></h2>
+<p class="soft small" id="odaNotu" hidden>Tek veya iki kişilik oda ücretini katmayın, o ayrı hesaplanır.</p>
+<input id="odenen" type="text" inputmode="decimal" autocomplete="off" placeholder="Örneğin 1500" aria-describedby="denetim"><p class="msg" id="denetim" aria-live="polite"></p></section>
+
+<section class="card" id="pet"><details id="ac"><summary>Dilekçe örneğini göster</summary>
+<p class="soft small">Yukarıdaki bilgilerle hazırlanır. Boş alanları doldurun, yazdırıp imzalayın. Yazdıklarınız bu cihazdan çıkmaz.</p>
+<div class="f"><label>Adınız soyadınız<input type="text" id="adSoyad" autocomplete="name"></label><label>İl<input type="text" id="il"></label><label>Hastanenin adı<input type="text" id="hastane"></label><label>Hizmet tarihi<input type="date" id="tarih"></label></div>
+<label class="secenek"><input type="checkbox" id="onay"> İlave ücret için yazılı onayım alınmadı</label>
+<div id="doc"></div>
+<div class="acts"><button type="button" class="primary" id="yazdir">Yazdır veya PDF kaydet</button><button type="button" id="kopyala">Metni kopyala</button></div>
+<p class="soft small alt">Sonuç alamazsanız tüketici hakem heyetine de başvurabilirsiniz.</p></details></section>
+
+<section class="card"><h2>Bu hesap neye dayanıyor?</h2>
+<figure><a href="https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=17229&amp;MevzuatTur=9&amp;MevzuatTertip=5"><img src="/mevzuat-sut-1-9.jpg" width="1120" height="480" alt="Sağlık Uygulama Tebliği’nin ilave ücreti düzenleyen 1.9.1 maddesinin ekran görüntüsü"></a><figcaption>Sağlık Uygulama Tebliği, madde 1.9.1. Mevzuat Bilgi Sistemi, 31 Aralık 2026.</figcaption></figure>
+<div class="links">
+<a href="https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=17229&amp;MevzuatTur=9&amp;MevzuatTertip=5">Tebliğin güncel metni<span aria-hidden="true">›</span></a>
+<a href="https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/9.5.17229-ek.zip">SGK fiyat listeleri (ZIP)<span aria-hidden="true">›</span></a>
+<a href="https://khgm.saglik.gov.tr/TR-40231/fiyat-tarifeleri.html">Kamu hastaneleri fiyat tarifeleri<span aria-hidden="true">›</span></a>
+<a href="https://gss.sgk.gov.tr/SaglikHizmetSunuculari/pages/ilaveUcretHesaplama.faces">SGK’nın kendi hesaplama ekranı<span aria-hidden="true">›</span></a></div></section>
+</main>
+<script type="module" src="/src/site/main.ts"></script>
+</body>
+</html>

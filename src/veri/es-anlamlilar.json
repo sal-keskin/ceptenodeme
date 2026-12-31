@@ -1,0 +1,10 @@
+{
+  "Normal eko": ["700600"], "Kalp ultrasonu": ["700600"], "Kan sayımı": ["L107020"], "Kan tahlili": ["L107020"],
+  "Şeker": ["L102890"], "Üç aylık şeker": ["L102830", "L102820"], "Tiroit": ["L107380"], "Guatr testi": ["L107380"],
+  "İltihap": ["L101850"], "Demir deposu": ["L102410"], "Karaciğer testi": ["L100300", "L101280"], "Böbrek testi": ["L104780"],
+  "Smear": ["909340", "909330"], "Rahim ağzı testi": ["909340", "909330"], "Holter": ["700540", "700470"],
+  "Akciğer filmi": ["801720", "801690"], "Emar": ["R103050", "R103410"], "Tomografi": ["R100040", "R100450", "R100320"],
+  "Bademcik": ["P603080", "P603090"], "Geniz eti": ["P602380"], "Basur": ["P610530"], "Kıl dönmesi": ["P610625"],
+  "Apandisit": ["P610130", "P610131"], "Kasık fıtığı": ["P603780", "P603781"], "Göbek fıtığı": ["P603840", "P603841"],
+  "Safra kesesi": ["P609230", "P609235"], "Kulak tüpü": ["P618411"], "Burun eğriliği": ["P601620", "P602290"], "Katarakt": ["P617340", "P617341", "P617342"]
+}

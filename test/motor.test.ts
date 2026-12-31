@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { hesapla, siniflar } from '../src/motor/motor.ts';
+import { islemKurus, muayeneKurus, tl, tutarOku } from '../src/motor/para.ts';
+import { kurallar as k, secim, veri } from './ornek.ts';
+
+test('SGK ekranında 31.12.2026 günü doğrulanan tutarlar', () => {
+  assert.equal(muayeneKurus(198, k), 21780);
+  assert.equal(muayeneKurus(176, k), 19360);
+  assert.equal(islemKurus(889.88, k), 58046);
+  assert.equal(islemKurus(8995.48, k), 586774);
+  assert.equal(hesapla(secim({ tahliller: ['700610'] }), veri, k).ust, 159652);
+  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P619930' }), veri, k).ust, 1173548);
+});
+test('K4: istisnai işlemde sınır üç kattır', () => {
+  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P617341' }), veri, k).ust, 1546569);
+});
+test('K5 ve K9: ücretsiz işlem ve muaf kişi 0 TL', () => {
+  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P604910' }), veri, k).kalemler[0].durum, 'istenemez');
+  const s = hesapla(secim({ muaf: true, tahliller: ['700610'] }), veri, k);
+  assert.equal(s.ust, 0);
+  assert.equal(s.kesin, true);
+});
+test('K6: muayeneye dahil tahlil ayrıca istenemez', () => {
+  const s = hesapla(secim({ tahliller: ['700600'] }), veri, k);
+  assert.equal(s.kalemler[1].durum, 'istenemez');
+  assert.equal(s.ust, 43560);
+});
+test('K6a ve belirsiz durumlar sonucu kesin olmaktan çıkarır', () => {
+  assert.equal(hesapla(secim({ tahliller: ['700810'] }), veri, k).kesin, false);
+  assert.equal(hesapla(secim({ tekrar: true }), veri, k).kesin, false);
+  assert.equal(hesapla(secim({ brans: '4800' }), veri, k).kesin, false);
+  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P700640' }), veri, k).kesin, false);
+});
+test('basamak bilinmiyorsa iki sınıf hesaplanır', () => {
+  assert.deepEqual(siniflar('hastane', '?'), ['OH2', 'OH3']);
+  assert.deepEqual(siniflar('tip-merkezi', '?'), ['OTM']);
+});
+test('tutar okuma ve yazma', () => {
+  assert.equal(tutarOku('1.500,50'), 150050);
+  assert.equal(tutarOku('1500'), 150000);
+  for (const kotu of ['', 'abc', '1,2,3', '15.00', '-5']) assert.equal(tutarOku(kotu), null);
+  assert.equal(tl(1173548), '11.735,48 TL');
+});

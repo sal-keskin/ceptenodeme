@@ -1,0 +1,27 @@
+{
+  "name": "ilave-ucret",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test \"test/**/*.test.ts\"",
+    "tip": "tsc --noEmit",
+    "guncelle": "node --experimental-strip-types araclar/guncelle.ts",
+    "gelistir": "vite",
+    "derle": "vite build",
+    "ekran-testi": "playwright test"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "fflate": "^0.8.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

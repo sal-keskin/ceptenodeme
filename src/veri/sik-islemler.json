@@ -1,0 +1,7 @@
+[
+  { "grup": "Doğum", "islemler": [["P619930", "Sezaryen"], ["P619921", "Normal doğum, ilk doğum"], ["P619920", "Normal doğum, ilk değil"]] },
+  { "grup": "Çocuklarda sık yapılanlar", "islemler": [["P621071", "Sünnet"], ["P603080", "Bademcik ameliyatı"], ["P602380", "Geniz eti ameliyatı"], ["P603090", "Bademcik ve geniz eti birlikte"], ["P618411", "Kulağa tüp takılması, tek kulak"]] },
+  { "grup": "Göz, kulak, burun", "islemler": [["P617340", "Katarakt, standart mercek"], ["P617341", "Katarakt, çok odaklı veya torik mercek"], ["P601620", "Burun kemiği eğriliği (septoplasti)"]] },
+  { "grup": "Karın ve makat", "islemler": [["P610130", "Apandisit, açık"], ["P610131", "Apandisit, kapalı"], ["P609235", "Safra kesesi, kapalı"], ["P603781", "Kasık fıtığı, tek taraf, yamalı"], ["P603841", "Göbek fıtığı, yamalı"], ["P610530", "Hemoroid (basur) ameliyatı"], ["P610625", "Kıl dönmesi"]] },
+  { "grup": "Diğer", "islemler": [["P620160", "Tedavi amaçlı küretaj"], ["P621740", "Varikosel, tek taraf"], ["P612050", "Tetik parmak"], ["P612760", "Menisküs onarımı, kapalı"], ["P612060", "Tırnak çekilmesi, bir tırnak"]] }
+]

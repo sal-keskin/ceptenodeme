@@ -1,0 +1,11 @@
+{
+  "basliklar": [
+    "ELEKTROKARDİYOGRAFİ (EKG)", "EKOKARDİYOGRAFİ", "A-Direkt Grafiler", "Uzun Kemik Grafileri", "Akciğer grafileri",
+    "Bacak uzunluk grafileri", "Düz karın grafisi", "Kafa grafileri", "Kalp telekardiogramlar", "Pelvis grafileri",
+    "Vertebra grafileri", "D-Kemik dansitometresi", "F-Ultrasonografik tetkikler", "9. LABORATUVAR İŞLEMLERİ",
+    "9.1. BİYOKİMYA LABORATUVAR İŞLEMLERİ", "75g Glukoz Tolerans Testi (OGTT)",
+    "Gebelikte 100 g Glukoz Tolerans Testi", "Gebelikte 50g Glukoz Yükleme Testi"
+  ],
+  "kodlar": ["530100", "701220", "701230", "703570", "703580", "703690", "703770", "703780", "703800", "703840", "704110", "704170", "704190", "704470"],
+  "haric": ["803350", "803400", "803410"]
+}

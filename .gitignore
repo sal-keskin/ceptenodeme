@@ -1,0 +1,9 @@
+node_modules/
+dist/
+uyari.md
+test-results/
+playwright-report/
+.DS_Store
+# Çalışma notları yalnızca yerelde durur
+docs/superpowers/
+docs/tasarim/

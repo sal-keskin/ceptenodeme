@@ -1,0 +1,12 @@
+{
+  "1100": [["530100", "EKG"], ["700600", "Normal eko"], ["700530", "Efor testi"], ["L107020", "Kan sayımı (hemogram)"], ["L104520", "Kolesterol"], ["700540", "24 saat ritim holter"], ["700470", "24 saat tansiyon holter"], ["700610", "Yemek borusundan eko"]],
+  "1000": [["L107020", "Kan sayımı (hemogram)"], ["L102890", "Açlık şekeri"], ["L104780", "Böbrek testi (kreatinin)"], ["L100300", "Karaciğer testi (ALT)"], ["L107380", "Tiroit testi (TSH)"], ["L107520", "B12 vitamini"], ["L102410", "Demir deposu (ferritin)"], ["803570", "Tüm karın ultrasonu"], ["L102830", "Üç aylık şeker (HbA1c, HPLC)"], ["L100220", "D vitamini"]],
+  "3000": [["803560", "Karından ultrason"], ["803550", "Vajinal ultrason"], ["803450", "Gebelik ultrasonu"], ["L107010", "Tam idrar tahlili"], ["909340", "Rahim ağzı testi (smear)"], ["L103620", "İkili test"], ["803710", "Gebelikte Doppler"], ["802130", "Rahim filmi (HSG)"]],
+  "1500": [["L107020", "Kan sayımı (hemogram)"], ["L107010", "Tam idrar tahlili"], ["L101850", "İltihap testi (CRP)"], ["L102410", "Demir deposu (ferritin)"], ["801720", "Akciğer röntgeni"], ["L100220", "D vitamini"], ["700050", "Alerji deri testi"]],
+  "2900": [["703570", "Görme alanı testi"], ["703800", "Göz tomografisi (OCT)"], ["703770", "Kornea haritası (topografi)"], ["703780", "Kuru göz testi"], ["703650", "Göz anjiyosu (FFA)"]],
+  "2800": [["704110", "İşitme ve kulak basıncı testi"], ["801630", "Sinüs röntgeni"], ["803320", "Boyun ultrasonu"], ["R100320", "Sinüs tomografisi"], ["703991", "Denge testi (VNG)"]],
+  "2600": [["801683", "Bacak röntgeni, iki yön"], ["803340", "Eklem ultrasonu"], ["802910", "Kemik yoğunluğu ölçümü"], ["L101850", "İltihap testi (CRP)"], ["R103410", "Bel MR, ilaçsız"], ["R100210", "Bel tomografisi, ilaçsız"]],
+  "1300": [["L107520", "B12 vitamini"], ["L107380", "Tiroit testi (TSH)"], ["R103050", "Beyin MR, ilaçsız"], ["R100040", "Beyin tomografisi, ilaçsız"], ["703020", "EEG"], ["703270", "Rutin EMG"], ["803680", "Şah damarı Doppler"]],
+  "2700": [["L107010", "Tam idrar tahlili"], ["L106280", "Prostat testi (total PSA)"], ["704470", "İdrar akım testi"], ["L104780", "Böbrek testi (kreatinin)"], ["905671", "İdrar kültürü"], ["803490", "Testis ultrasonu"], ["803770", "Testis Doppler"]],
+  "1171": [["801720", "Akciğer röntgeni"], ["701220", "Solunum testi"], ["L107020", "Kan sayımı (hemogram)"], ["R100450", "Akciğer tomografisi, ilaçsız"], ["700050", "Alerji deri testi"]]
+}
