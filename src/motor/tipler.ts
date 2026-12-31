@@ -10,6 +10,8 @@ export interface Ameliyat { kod: string; ad: string; puan: number; kat: Kat }
 export interface Veri {
   yururluk: string;
   kaynakOzeti: string;
+  /** EK-2/B 520030 puanı: aynı gün gidilen ikinci bölümün muayenesi (SUT 2.2.1.B-1/6). */
+  ikinciMuayenePuani: number;
   branslar: Brans[];
   tahliller: Tahlil[];
   ameliyatlar: Ameliyat[];
@@ -25,11 +27,13 @@ export interface Secim {
   sinif: Sinif;
   amac: 'muayene' | 'islem';
   brans?: string;
+  /** Aynı gün aynı hastanede gidilen ikinci bölüm. */
+  ikinciBrans?: string;
   tahliller: string[];
   islem?: string;
   /** İlave ücret alınamayan kişi veya durum (SUT 1.9.2, 1.9.3). */
   muaf: boolean;
-  /** Son 10 günde aynı bölüm veya aynı gün başka bölüm. */
+  /** Son 10 günde aynı hastanede aynı bölüm. */
   tekrar: boolean;
 }
 
@@ -37,4 +41,4 @@ export interface Secim {
 export interface Kalem { ad: string; durum: 'tutar' | 'istenemez' | 'belirsiz'; ust: number; kat: Kat }
 
 /** Bütün tutarlar kuruştur. */
-export interface Sonuc { kalemler: Kalem[]; ust: number; /** Belirsiz kalem yok. */ kesin: boolean; /** Listede tutarı olmayan kalem var, üst sınır verilemez. */ eksik: boolean }
+export interface Sonuc { kalemler: Kalem[]; /** İlave ücret üst sınırı. */ ust: number; /** Muayene katılım payı. */ katilim: number; /** Belirsiz kalem yok. */ kesin: boolean; /** Listede tutarı olmayan kalem var, üst sınır verilemez. */ eksik: boolean }

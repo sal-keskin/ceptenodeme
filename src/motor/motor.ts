@@ -11,21 +11,30 @@ function kalem(ad: string, kdvsiz: number, kat: Kat, k: Kurallar): Hesap {
   return { kalem: { ad, durum: kat === null ? 'belirsiz' : 'tutar', ust: Math.round(tam / 100), kat }, tam };
 }
 
-function muayene(s: Secim, veri: Veri, k: Kurallar): Hesap {
-  const brans = veri.branslar.find((b) => b.kod === s.brans);
-  if (!brans) throw new Error(`Bölüm bulunamadı: ${s.brans}`);
-  const tutar = brans.tutar[s.sinif];
-  return kalem('Muayene', Math.round(tutar * 100), s.tekrar || tutar === 0 ? null : 2, k);
+/** Aynı gün iki bölümde: biri tam, öteki normal poliklinik muayenesi bedelinden. Üst sınır için pahalı olan tam sayılır. */
+function muayeneler(s: Secim, veri: Veri, k: Kurallar): Hesap[] {
+  const bul = (kod: string | undefined) => {
+    const b = veri.branslar.find((x) => x.kod === kod);
+    if (!b) throw new Error(`Bölüm bulunamadı: ${kod}`);
+    return b;
+  };
+  const ilk = bul(s.brans);
+  const hesap = (ad: string, b: typeof ilk) => kalem(ad, Math.round(b.tutar[s.sinif] * 100), (s.tekrar && b === ilk) || b.tutar[s.sinif] === 0 ? null : 2, k);
+  if (!s.ikinciBrans) return [hesap('Muayene', ilk)];
+  const [tam, ek] = [ilk, bul(s.ikinciBrans)].sort((a, b) => b.tutar[s.sinif] - a.tutar[s.sinif]);
+  return [hesap(`Muayene, ${tam.ad}`, tam), kalem(`Aynı gün ikinci muayene, ${ek.ad}`, islemKdvsiz(veri.ikinciMuayenePuani, k), s.tekrar && ek === ilk ? null : 2, k)];
 }
 
 export function hesapla(s: Secim, veri: Veri, k: Kurallar): Sonuc {
   let hesaplar: Hesap[];
+  let katilim = 0;
   if (s.amac === 'islem') {
     const a = veri.ameliyatlar.find((x) => x.kod === s.islem);
     if (!a) throw new Error(`İşlem bulunamadı: ${s.islem}`);
     hesaplar = [kalem(a.ad, islemKdvsiz(a.puan, k), a.kat, k)];
   } else {
-    hesaplar = [muayene(s, veri, k)];
+    hesaplar = muayeneler(s, veri, k);
+    katilim = hesaplar.length * k.katilimPayi.ozel * 100;
     for (const kod of s.tahliller) {
       const t = veri.tahliller.find((x) => x.kod === kod);
       if (!t) throw new Error(`Tahlil bulunamadı: ${kod}`);
@@ -38,13 +47,8 @@ export function hesapla(s: Secim, veri: Veri, k: Kurallar): Sonuc {
   return {
     kalemler,
     ust: Math.round(hesaplar.reduce((t, x) => t + x.tam, 0) / 100),
+    katilim,
     eksik: kalemler.some((x) => x.durum === 'belirsiz' && x.ust === 0),
     kesin: kalemler.every((x) => x.durum !== 'belirsiz'),
   };
-}
-
-/** Basamak bilinmiyorsa iki sınıf da hesaplanır; suçlama yüksek olana göre yapılır. */
-export function siniflar(yer: 'hastane' | 'tip-merkezi', basamak: '2' | '3' | '?'): Sinif[] {
-  if (yer === 'tip-merkezi') return ['OTM'];
-  return basamak === '2' ? ['OH2'] : basamak === '3' ? ['OH3'] : ['OH2', 'OH3'];
 }

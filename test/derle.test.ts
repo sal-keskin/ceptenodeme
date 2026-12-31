@@ -9,7 +9,7 @@ const b = (kod: string, baslik: string, puan = 100) => ({ kod, ad: kod, puan, ba
 
 const v = derle({
   branslar: [{ kod: '1100', ad: 'Kardiyoloji', OH2: 198, OH3: 208, OTM: 176 }],
-  ekB: [b('700600', 'EKOKARDİYOGRAFİ'), b('700610', 'EKOKARDİYOGRAFİ'), b('R103410', '8.3.2. MANYETİK REZONANS GÖRÜNTÜLEME (MRG)'), b('L108290', 'Spesifik IgE'), b('700810', 'TANISAL KALP KATETERİZASYONU'), b('608310', 'TRAKEA VE BRONŞ'), b('701281', '7.4. SİNDİRİM SİSTEMİ'), b('600230', 'DERİ')],
+  ekB: [b('520030', 'HEKİM MUAYENELERİ', 144.57), b('700600', 'EKOKARDİYOGRAFİ'), b('700610', 'EKOKARDİYOGRAFİ'), b('R103410', '8.3.2. MANYETİK REZONANS GÖRÜNTÜLEME (MRG)'), b('L108290', 'Spesifik IgE'), b('700810', 'TANISAL KALP KATETERİZASYONU'), b('608310', 'TRAKEA VE BRONŞ'), b('701281', '7.4. SİNDİRİM SİSTEMİ'), b('600230', 'DERİ')],
   ekC: [b('P700810', 'TANISAL KALP KATETERİZASYONU'), b('P608310', 'TRAKEA VE BRONŞ', 777), b('P619930', 'DOĞUM İŞLEM PUANLARI'), b('P604910', 'KORONER ARTER'), b('P617341', 'İRİS VE LENS'), b('P600040', 'DERİ'), b('P612150', 'KONJENİTAL ANOMALİLER')],
   ekA2: { kodlar: ['700610', '608310', '701281'], basliklar: ['8.3.2. MANYETİK REZONANS GÖRÜNTÜLEME (MRG)', 'Alerji Testleri'] },
   istisnai: ['701281', '617341'], ucretsiz: ['600040'],
@@ -17,6 +17,7 @@ const v = derle({
 const t = (kod: string) => v.tahliller.find((x) => x.kod === kod);
 const a = (kod: string) => v.ameliyatlar.find((x) => x.kod === kod)!.kat;
 
+test('ikinci muayene puanı 520030 satırından okunur', () => assert.equal(v.ikinciMuayenePuani, 144.57));
 test('tahlil durumları', () => {
   assert.equal(t('700600')!.durum, 'dahil');
   for (const kod of ['700610', 'R103410', 'L108290']) assert.equal(t(kod)!.durum, 'ayri', kod);

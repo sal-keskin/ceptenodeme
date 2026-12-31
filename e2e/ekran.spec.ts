@@ -7,12 +7,36 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#guncelleme')).toContainText('20');
 });
 
-test('kardiyoloji muayenesi ve bilinmeyen basamak', async ({ page }) => {
+test('kardiyoloji muayenesi katılım payıyla birlikte, üç yer türünde', async ({ page }) => {
   await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
-  await expect(page.locator('#ust')).toContainText('435,60 TL');
-  await expect(page.locator('#ust')).toContainText('457,60 TL');
-  await page.locator('#basamak').getByRole('button', { name: 'İkinci' }).click();
-  await expect(page.locator('#ust')).toHaveText('435,60 TL');
+  await expect(page.locator('#ust')).toHaveText('535,60 TL');
+  await expect(page.locator('#dokum')).toContainText('435,60 TL');
+  await page.getByRole('radio', { name: /Üçüncü basamak/ }).check();
+  await expect(page.locator('#ust')).toHaveText('557,60 TL');
+  await page.getByRole('radio', { name: /Tıp merkezi/ }).check();
+  await expect(page.locator('#ust')).toHaveText('487,20 TL');
+});
+
+test('küçük fazlalıkta üçüncü basamak olasılığı hatırlatılır, dilekçe açılmaz', async ({ page }) => {
+  await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
+  await page.locator('#odenen').fill('550');
+  await expect(page.locator('#denetim')).toContainText('üçüncü basamaksa');
+  await expect(page.locator('#doc')).toBeHidden();
+  await page.locator('#odenen').fill('600');
+  await expect(page.locator('#denetim')).toContainText('64,40 TL fazla görünüyor. Dilekçeniz hazırlandı.');
+});
+
+test('ikinci bölüm ve listede olmayan tetkik eklenir', async ({ page }) => {
+  await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
+  await expect(page.locator('#ikinci')).toBeHidden();
+  await page.getByText('Tetkik veya ikinci bölüm ekle').click();
+  await page.locator('#ikinci').selectOption({ label: 'Göz Hastalıkları' });
+  await expect(page.locator('#ust')).toHaveText('824,21 TL');
+  await expect(page.locator('#devlet')).toHaveText('100 veya 180 TL');
+  await expect(page.locator('#tahliller')).toContainText('Göz tomografisi');
+  await page.locator('#tahlilAra').fill('MRG, Lomber vertebra, kontrastsız');
+  await page.locator('#tahlilSonuc input').first().check();
+  await expect(page.locator('#ust')).toHaveText('1.765,87 TL');
 });
 
 test('bölüm değişince tahlil listesi değişir', async ({ page }) => {
@@ -34,7 +58,7 @@ test('listeden önceki gün de güncel listeyle hesaplanır', async ({ page }) =
   await page.clock.setFixedTime('2026-12-31T10:00:00+03:00');
   await page.reload();
   await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
-  await expect(page.locator('#ust')).toContainText('435,60 TL');
+  await expect(page.locator('#ust')).toHaveText('535,60 TL');
   await page.locator('#odenen').fill('20.000');
   await page.locator('#tarih').fill('2026-11-01');
   await expect(page.locator('#tarihNotu')).toContainText('güncel listeye göredir');
@@ -43,21 +67,25 @@ test('listeden önceki gün de güncel listeyle hesaplanır', async ({ page }) =
 
 test('kuralı değişen durumda en yüksek tutar notla gösterilir', async ({ page }) => {
   await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
-  await page.locator('#basamak').getByRole('button', { name: 'İkinci' }).click();
+  await page.getByText('Tetkik veya ikinci bölüm ekle').click();
   await page.locator('#tekrar').check();
-  await expect(page.locator('#ust')).toHaveText('435,60 TL');
+  await expect(page.locator('#ust')).toHaveText('535,60 TL');
   await expect(page.locator('#dokum')).toContainText('hiç ilave ücret istenemiyor da olabilir');
 });
 
-test('seçimler SGK bağlantısına ve yer imine geçer', async ({ page }) => {
+test('SGK tarifi tek tuşla açılır ve seçimleri gösterir', async ({ page }) => {
   await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
   await page.getByLabel(/Yemek borusundan eko/).check();
-  await expect(page.locator('#sgkAc')).toHaveAttribute('href', /#ilave=8~A~13~700610$/);
-  expect(await page.locator('#betik').getAttribute('href')).toMatch(/^javascript:.*gss\.sgk\.gov\.tr/);
+  await expect(page.locator('#sgkAdimlar')).toBeHidden();
+  await page.getByText('Aynı hesabı SGK ekranında yapın').click();
+  await expect(page.locator('#sgkSecim')).toContainText('Kardiyoloji');
+  await expect(page.locator('#sgkKodlar')).toHaveText('700610');
+  for (const g of await page.locator('#sgkAdimlar img').all()) { await g.scrollIntoViewIfNeeded(); await expect.poll(() => g.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(500); }
+  for (const b of await page.locator('#sgkAdimlar li > a[target]:has(img)').all()) expect((await page.request.get(await b.evaluate((a: HTMLAnchorElement) => a.href))).status()).toBe(200);
   await page.getByRole('button', { name: 'Doğum veya işlem' }).click();
-  await expect(page.locator('#sgkAc')).toBeHidden();
+  await expect(page.locator('#sgkBos')).toBeVisible();
   await page.getByRole('radio', { name: 'Sezaryen' }).check();
-  await expect(page.locator('#sgkAc')).toHaveAttribute('href', /#ilave=8~Y~~P619930$/);
+  await expect(page.locator('#sgkSecim')).toContainText('Yatarak');
 });
 
 test('yalnız klavyeyle tahlil seçilir ve odak kaybolmaz', async ({ page }) => {
@@ -72,6 +100,7 @@ for (const genislik of [375, 1280])
   test(`${genislik} px: taşma ve erişilebilirlik sorunu yok`, async ({ page }) => {
     await page.setViewportSize({ width: genislik, height: 800 });
     await page.locator('#bolum').selectOption({ label: 'Plastik, Rekonstrüktif ve Estetik Cerrahi' });
+    for (const t of ['Tetkik veya ikinci bölüm ekle', 'Aynı hesabı SGK ekranında yapın', 'İlave ücret hiç alınamayan durumlar']) await page.getByText(t).click();
     await page.locator('#tahlilAra').fill('MR');
     for (let i = 0; i < 5; i++) await page.locator('#tahlilSonuc input').nth(i).check();
     await page.getByText('Dilekçe örneğini göster').click();

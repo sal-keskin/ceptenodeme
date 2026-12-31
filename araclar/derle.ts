@@ -46,5 +46,8 @@ export function derle(h: HamListeler, e: ElleDosyalar): Omit<Veri, 'yururluk' | 
     return { kod: x.kod, ad: x.ad, puan: x.puan, kat };
   });
 
-  return { branslar: h.branslar.map((b) => ({ kod: b.kod, ad: b.ad, tutar: { OH2: b.OH2, OH3: b.OH3, OTM: b.OTM } })), tahliller, ameliyatlar };
+  const ikinci = h.ekB.find((x) => x.kod === '520030');
+  if (!ikinci) throw new Error('EK-2/B listesinde 520030 (normal poliklinik muayenesi) yok');
+
+  return { ikinciMuayenePuani: ikinci.puan, branslar: h.branslar.map((b) => ({ kod: b.kod, ad: b.ad, tutar: { OH2: b.OH2, OH3: b.OH3, OTM: b.OTM } })), tahliller, ameliyatlar };
 }

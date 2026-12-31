@@ -13,6 +13,11 @@ test('fazla ödeme tabloda yazar', () => {
   assert.match(d.giris[1], /^05\.01\.2027 .*Sezaryen işlemi oldum\. Benden ilave ücret olarak 20\.000,00 TL alındı\.$/);
   assert.deepEqual(d.tablo.at(-1), ['Fazla alınan tutar', '8.264,52 TL']);
 });
+test('muayenede katılım payı toplama girer, iki bölüm birlikte yazılır', () => {
+  const d = yaz({ ikinciBrans: '2900' }, { odenen: 100000, ikinciBolum: 'Göz Hastalıkları' });
+  assert.match(d.giris[1], /Kardiyoloji ve Göz Hastalıkları bölümlerinde .*muayene katılım payı ve ilave ücret olarak toplam 1\.000,00 TL/);
+  assert.deepEqual(d.tablo.slice(2, 4), [['Muayene katılım payı', '200,00 TL'], ['Toplam üst sınır', '824,21 TL']]);
+});
 test('sınır içindeyken fazla tutar satırı yoktur', () => {
   assert.equal(yaz({}, { odenen: 100 }).tablo.at(-1)![0], 'Alınan tutar');
 });
@@ -24,7 +29,7 @@ test('tutarı listede olmayan bölümde tutar iddiası yoktur', () => {
 test('belirsiz kalem yıldızlanır ve en yüksek tutarla karşılaştırılır', () => {
   const d = yaz({ tekrar: true }, { odenen: 500000 });
   assert.deepEqual(d.tablo[0], ['Muayene *', '435,60 TL']);
-  assert.deepEqual(d.tablo.at(-1), ['Fazla alınan tutar', '4.564,40 TL']);
+  assert.deepEqual(d.tablo.at(-1), ['Fazla alınan tutar', '4.464,40 TL']);
   assert.match(d.giris.at(-1)!, /hiç ilave ücret alınamıyor olabilir/);
 });
 test('eski tarihli hizmette kullanılan liste yazılır', () => {

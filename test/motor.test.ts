@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hesapla, siniflar } from '../src/motor/motor.ts';
+import { hesapla } from '../src/motor/motor.ts';
 import { islemKurus, muayeneKurus, tl, tutarOku } from '../src/motor/para.ts';
 import { kurallar as k, secim, veri } from './ornek.ts';
 
@@ -26,6 +26,16 @@ test('K6: muayeneye dahil tahlil ayrıca istenemez', () => {
   assert.equal(s.kalemler[1].durum, 'istenemez');
   assert.equal(s.ust, 43560);
 });
+test('aynı gün ikinci bölüm normal poliklinik bedelinden hesaplanır, sıra sonucu değiştirmez', () => {
+  const s = hesapla(secim({ ikinciBrans: '2900' }), veri, k);
+  assert.deepEqual(s.kalemler.map((x) => [x.ad, x.ust]), [['Muayene, Kardiyoloji', 43560], ['Aynı gün ikinci muayene, Göz Hastalıkları', 18861]]);
+  assert.deepEqual([s.ust, s.katilim, s.kesin], [62421, 20000, true]);
+  assert.equal(hesapla(secim({ brans: '2900', ikinciBrans: '1100' }), veri, k).ust, 62421);
+});
+test('katılım payı yalnız muayenede vardır', () => {
+  assert.equal(hesapla(secim({}), veri, k).katilim, 10000);
+  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P619930' }), veri, k).katilim, 0);
+});
 test('belirsiz durumlarda olası en yüksek tutar verilir', () => {
   const t = hesapla(secim({ tekrar: true }), veri, k);
   assert.deepEqual([t.ust, t.kesin, t.eksik], [43560, false, false]);
@@ -37,10 +47,6 @@ test('K6a ve belirsiz durumlar sonucu kesin olmaktan çıkarır', () => {
   assert.equal(hesapla(secim({ tekrar: true }), veri, k).kesin, false);
   assert.equal(hesapla(secim({ brans: '4800' }), veri, k).kesin, false);
   assert.equal(hesapla(secim({ amac: 'islem', islem: 'P700640' }), veri, k).kesin, false);
-});
-test('basamak bilinmiyorsa iki sınıf hesaplanır', () => {
-  assert.deepEqual(siniflar('hastane', '?'), ['OH2', 'OH3']);
-  assert.deepEqual(siniflar('tip-merkezi', '?'), ['OTM']);
 });
 test('tutar okuma ve yazma', () => {
   assert.equal(tutarOku('1.500,50'), 150050);

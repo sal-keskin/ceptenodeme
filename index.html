@@ -19,33 +19,38 @@
 <label class="secenek alt"><input type="checkbox" id="muaf"> Bu durumlardan biri bana uyuyor</label></details></section>
 
 <section class="card" aria-labelledby="qYer"><h2 id="qYer">Nereye gittiniz?</h2>
-<div class="seg" id="yer"><button type="button" data-v="hastane">Özel hastane</button><button type="button" data-v="tip-merkezi">Tıp merkezi</button></div>
-<div id="kBasamak" class="alt"><p class="soft small" id="qBas">Hastane kaçıncı basamak? Danışmaya sorabilirsiniz.</p>
-<div class="seg uc" id="basamak" role="group" aria-labelledby="qBas"><button type="button" data-v="?">Bilmiyorum</button><button type="button" data-v="2">İkinci</button><button type="button" data-v="3">Üçüncü</button></div></div></section>
+<div class="yerler" id="yer" role="radiogroup" aria-labelledby="qYer">
+<label><input type="radio" name="yer" value="OH2" checked><span><b>Özel hastane</b><small>Çoğu özel hastane. Emin değilseniz bunu seçin.</small></span></label>
+<label><input type="radio" name="yer" value="OH3"><span><b>Üçüncü basamak özel hastane</b><small>Üniversite olması gerekmez. En az 250 yatağı ve 100 uzman hekimi olan, Sağlık Bakanlığı onaylı büyük hastaneler. Danışma söyler.</small></span></label>
+<label><input type="radio" name="yer" value="OTM"><span><b>Tıp merkezi</b><small>Tabelasında “tıp merkezi” yazar.</small></span></label></div>
+<p class="soft small alt" id="yerNotu"></p></section>
 
 <section class="card" aria-labelledby="qAmac"><h2 id="qAmac">Ne için gittiniz?</h2>
 <div class="seg" id="amac"><button type="button" data-v="muayene">Muayene</button><button type="button" data-v="islem">Doğum veya işlem</button></div></section>
 
-<section class="card" id="kBolum"><h2><label for="bolum">Hangi bölüm?</label></h2><select id="bolum"></select>
-<label class="secenek alt"><input type="checkbox" id="tekrar"> Son 10 günde aynı hastanede bu bölüme ya da aynı gün başka bir bölüme de gittim</label></section>
+<section class="card" id="kBolum"><h2><label for="bolum">Hangi bölüm?</label></h2><select id="bolum"></select></section>
 
 <section class="card" id="kTahlil" aria-labelledby="qTah"><h2 id="qTah">Muayene dışında ne yapıldı?</h2><p class="soft small" id="ipucu"></p>
 <ul class="list" id="tahliller"></ul>
-<label class="soft small" for="tahlilAra">Listede yoksa arayın</label><input type="text" id="tahlilAra" autocomplete="off" placeholder="Örneğin MR"><ul class="list" id="tahlilSonuc"></ul><p class="soft small" id="tahlilYok" aria-live="polite"></p></section>
+<details class="ek" id="ekTahlil"><summary>Tetkik veya ikinci bölüm ekle</summary>
+<label for="tahlilAra">Listede olmayan tetkik</label><input type="text" id="tahlilAra" autocomplete="off" placeholder="Örneğin MR"><ul class="list" id="tahlilSonuc"></ul><p class="soft small" id="tahlilYok" aria-live="polite"></p>
+<label for="ikinci">Aynı gün gittiğiniz ikinci bölüm</label><select id="ikinci"><option value="">Yok</option></select>
+<label class="secenek alt"><input type="checkbox" id="tekrar"> Son 10 günde aynı hastanede bu bölüme yine gelmiştim</label></details></section>
 
 <section class="card" id="kIslem" hidden aria-labelledby="qIsl"><h2 id="qIsl">Hangi işlem yapıldı?</h2><p class="soft small">Sık yapılan işlemler. Birini seçin.</p>
 <div id="islemler"></div>
-<label class="soft small" for="islemAra">Listede yoksa arayın</label><input type="text" id="islemAra" autocomplete="off" placeholder="Örneğin fıtık"><ul class="list" id="islemSonuc"></ul><p class="soft small" id="islemYok" aria-live="polite"></p>
+<details class="ek"><summary>Listede olmayan işlemi ekle</summary>
+<label for="islemAra">İşlemin adı</label><input type="text" id="islemAra" autocomplete="off" placeholder="Örneğin fıtık"><ul class="list" id="islemSonuc"></ul><p class="soft small" id="islemYok" aria-live="polite"></p></details>
 <label class="secenek alt"><input type="checkbox" id="dogumsal"> Doğuştan gelen bir sorun için yapıldı</label></section>
 
-<section class="card answer" aria-labelledby="qSonuc"><p class="soft" id="qSonuc" style="margin:0">En fazla istenebilecek ilave ücret</p><div id="ust" aria-live="polite"></div><div id="dokum"></div></section>
+<section class="card answer" aria-labelledby="qSonuc"><p class="soft" id="qSonuc" style="margin:0"></p><div id="ust" aria-live="polite"></div><div id="dokum"></div></section>
 
 <section class="card"><h2>Devlet hastanesinde ne öderdiniz?</h2>
 <div class="cmp"><div><span class="soft small">Özelde en fazla</span><strong id="ozel"></strong><span class="soft small" id="ozelNot"></span></div>
 <div><span class="soft small">Devlette</span><strong id="devlet"></strong><span class="soft small" id="devletNot"></span></div></div>
 <p class="soft small alt" id="devletAciklama">Yalnızca SGK’lılar içindir. Devlet hastanesinde 50 TL, eğitim ve araştırma hastanesi ile devlet üniversitesinde 90 TL’dir. Bu ücretler çoğu zaman veznede değil eczanede alınır ya da maaşınızdan kesilir. Aile hekiminiz sevk ettiyse bu ücretlerin yarısı alınır. Öğretim üyesi (hoca) muayeneleri ayrı ücretlendirilebilir.</p></section>
 
-<section class="card"><h2><label for="odenen">Sizden ne kadar ilave ücret alındı?</label></h2>
+<section class="card"><h2><label for="odenen" id="qOdenen"></label></h2>
 <p class="soft small" id="odaNotu" hidden>Tek veya iki kişilik oda ücretini katmayın, o ayrı hesaplanır.</p>
 <input id="odenen" type="text" inputmode="decimal" autocomplete="off" placeholder="Örneğin 1500" aria-describedby="denetim"><p class="msg" id="denetim" aria-live="polite"></p></section>
 
@@ -65,12 +70,14 @@
 <a href="https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/9.5.17229-ek.zip">SGK fiyat listeleri (ZIP)<span aria-hidden="true">›</span></a>
 <a href="https://khgm.saglik.gov.tr/TR-40231/fiyat-tarifeleri.html">Kamu hastaneleri fiyat tarifeleri<span aria-hidden="true">›</span></a></div></section>
 
-<section class="card" aria-labelledby="qSgk"><h2 id="qSgk">Aynı hesabı SGK ekranında yapın</h2>
-<div id="sgkSecim"></div>
-<ol class="adimlar bilgisayar"><li>Bu düğmeyi yer imleri çubuğuna sürükleyin. Bir kez yapmanız yeterli.<br><a class="btn surukle" id="betik" draggable="true">SGK’ya aktar</a></li><li>Aşağıdan SGK ekranını açın.</li><li>Açılan sayfada yer imine tıklayın. Seçimleriniz girilir ve hesaplanır.</li></ol>
-<p class="soft small telefon">Telefonda SGK ekranını açıp yukarıdaki seçimleri elle girin.</p>
-<a class="btn primary" id="sgkAc" target="_blank" rel="noopener">SGK ekranını aç</a>
-<p class="soft small alt" id="sgkNot"></p></section>
+<section class="card"><details><summary>Aynı hesabı SGK ekranında yapın</summary>
+<p id="sgkBos">Önce yapılan işlemi seçin.</p>
+<ol class="adimlar" id="sgkAdimlar">
+<li><p>SGK ekranını açın.</p><a class="btn primary" target="_blank" rel="noopener" href="https://gss.sgk.gov.tr/SaglikHizmetSunuculari/pages/ilaveUcretHesaplama.faces">SGK ekranını aç</a></li>
+<li><p>Numaralı alanlarda şunları seçin. Görsele dokunursanız büyür.</p><div id="sgkSecim"></div><a id="sgkFormBag" target="_blank"><img id="sgkForm" loading="lazy" alt=""></a></li>
+<li id="sgkKodAdimi"><p>3 numaralı düğme bir pencere açar. Kodu yazın, “Ara”ya basın, kutuyu işaretleyip ekleyin. Her kod için yineleyin.</p><p>Kod: <b id="sgkKodlar"></b></p><a href="sgk-kod.jpg" target="_blank"><img src="/sgk-kod.jpg" width="793" height="623" loading="lazy" alt="SGK’nın işlem arama penceresi. 1: işlem kodu kutusu, 2: Ara düğmesi, 3: bulunan işlemin kutusu, 4: Seçilen İşlemleri Ekle düğmesi"></a></li>
+<li><p>“Hesapla”ya basın. Sonuç sayfanın altında çıkar, katılım payı ayrı sütunda yazar.</p><a href="sgk-sonuc.jpg" target="_blank"><img src="/sgk-sonuc.jpg" width="1290" height="300" loading="lazy" alt="SGK ekranının sonuç tablosu: SGK’nın ödediği tutar, en fazla ilave ücret ve muayene katılım payı sütunları"></a></li></ol>
+<p class="soft small" id="sgkNot"></p></details></section>
 </main>
 <script type="module" src="/src/site/main.ts"></script>
 </body>
