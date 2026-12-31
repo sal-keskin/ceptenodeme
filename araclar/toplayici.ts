@@ -40,7 +40,7 @@ export async function kuralMetinleri(): Promise<Record<string, string>> {
   return {
     'sut-1.8.1': bolumAl(sut, /1\.8\.1 ?- ?Ayakta tedavide/, /1\.8\.2 ?- ?Ayakta/),
     'sut-1.9': bolumAl(sut, /1\.9 ?- ?İlave ücret/, /1\.10 ?- ?Sağlık rapor/),
-    'sut-2.2-katsayi': bolumAl(sut, /\(15\) \(Değişik:RG-[^)]*\)\(94\) Kurumca finansmanı sağlanan/, /\(16\) \(Değişik/),
+    'sut-2.2-katsayi': bolumAl(sut, /\(15\) \(Değişik:RG-[^)]*\) ?\(94\) ?Kurumca finansmanı sağlanan/, /\(16\) \(Değişik/),
     'sut-2.2.1.B-1': bolumAl(sut, /2\.2\.1\.B-1 ?- ?Ayakta tedavilerde ödeme/, /2\.2\.1\.B-2 ?- ?Hizmet/),
     '5510-73': bolumAl(kanun, /MADDE 73- ?\(Değişik/, /MADDE 74-/),
   };

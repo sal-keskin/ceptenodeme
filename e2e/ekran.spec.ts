@@ -50,5 +50,7 @@ for (const genislik of [375, 1280])
     await page.setViewportSize({ width: genislik, height: 800 });
     await page.getByText('Dilekçe örneğini göster').click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const oran = await page.locator('figure img').evaluate((i: HTMLImageElement) => i.clientWidth / i.clientHeight / (i.naturalWidth / i.naturalHeight));
+    expect(oran).toBeCloseTo(1, 1);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });

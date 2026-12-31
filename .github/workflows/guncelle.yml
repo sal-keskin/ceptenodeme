@@ -1,0 +1,43 @@
+name: Listeleri denetle
+on:
+  schedule: [{ cron: '0 5 * * *' }] # 08.00 Türkiye
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: guncelle
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write, issues: write }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run guncelle
+      - run: npm test
+      - name: Değişikliği kaydet
+        run: |
+          git config user.name "liste-denetimi"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/veri veri-kaynak
+          git diff --cached --quiet || (git commit -m "veri: günlük liste denetimi" && git push)
+      - name: Uyarı varsa bildir
+        if: always() && hashFiles('uyari.md') != ''
+        run: |
+          no=$(gh issue list --state open --search 'in:title "Liste uyarısı"' --json number --jq '.[0].number // empty')
+          if [ -n "$no" ]; then gh issue comment "$no" --body-file uyari.md
+          else gh issue create --title "Liste uyarısı $(date +%F)" --body-file uyari.md; fi
+      - name: Çalışmadıysa bildir
+        if: failure()
+        run: |
+          adres="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          no=$(gh issue list --state open --search 'in:title "Liste denetimi çalışmadı"' --json number --jq '.[0].number // empty')
+          if [ -n "$no" ]; then gh issue comment "$no" --body "$adres"
+          else gh issue create --title "Liste denetimi çalışmadı $(date +%F)" --body "$adres"; fi
+  yayimla:
+    needs: guncelle
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: ./.github/workflows/yayin.yml
