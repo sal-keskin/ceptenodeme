@@ -19,12 +19,8 @@
 <label class="secenek alt"><input type="checkbox" id="muaf"> Bu durumlardan biri bana uyuyor</label></details></section>
 
 <section class="card" aria-labelledby="qYer"><h2 id="qYer">Nereye gittiniz?</h2>
-<div class="yerler" id="yer" role="radiogroup" aria-labelledby="qYer">
-<label><input type="radio" name="yer" value="OH2" checked><span><b>Özel hastane</b><small>Çoğu özel hastane. Emin değilseniz bunu seçin.</small></span></label>
-<label><input type="radio" name="yer" value="OH3"><span><b>Üçüncü basamak özel hastane</b><small>Sağlık Bakanlığı onaylı büyük özel hastaneler bu sınıfa girer. Danışmadan öğrenebilirsiniz.</small></span></label>
-<label><input type="radio" name="yer" value="VU"><span><b>Vakıf üniversitesi hastanesi</b><small>Özel üniversitelerin tıp fakültesi hastaneleri. Bu üniversitelerle anlaşmalı üçüncü basamak özel hastaneler de bu tarifededir.</small></span></label>
-<label><input type="radio" name="yer" value="OTM"><span><b>Tıp merkezi</b><small>Tabelasında “tıp merkezi” yazar.</small></span></label></div>
-<p class="soft small alt" id="yerNotu"></p></section>
+<div class="seg uc" id="yer"><button type="button" data-v="OH2">Özel hastane</button><button type="button" data-v="VU">Özel üniversite hastanesi</button><button type="button" data-v="OTM">Tıp merkezi</button></div>
+<p class="soft small alt">Tabelaya bakın: adında üniversite geçiyorsa ortadakini seçin. Devlet üniversiteleri bu hesaba girmez.</p></section>
 
 <section class="card" aria-labelledby="qAmac"><h2 id="qAmac">Ne için gittiniz?</h2>
 <div class="seg" id="amac"><button type="button" data-v="muayene">Muayene</button><button type="button" data-v="islem">Doğum veya işlem</button></div></section>
@@ -33,6 +29,7 @@
 
 <section class="card" id="kTahlil" aria-labelledby="qTah"><h2 id="qTah">Muayene dışında ne yapıldı?</h2><p class="soft small" id="ipucu"></p>
 <ul class="list" id="tahliller"></ul>
+<details class="ek"><summary>Standart kan ve idrar tahlilleri<span id="standartSayi"></span></summary><ul class="list" id="standart"></ul></details>
 <details class="ek" id="ekTahlil"><summary>Tetkik veya ikinci bölüm ekle</summary>
 <label for="tahlilAra">Listede olmayan tetkik</label><input type="text" id="tahlilAra" autocomplete="off" placeholder="Örneğin MR"><ul class="list" id="tahlilSonuc"></ul><p class="soft small" id="tahlilYok" aria-live="polite"></p>
 <label for="ikinci">Aynı gün gittiğiniz ikinci bölüm</label><select id="ikinci"><option value="">Yok</option></select>

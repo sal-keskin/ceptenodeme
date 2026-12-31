@@ -1,5 +1,6 @@
 import kuralDosyasi from '../veri/kurallar.json' with { type: 'json' };
 import bolumTahlilleri from '../veri/bolum-tahlilleri.json' with { type: 'json' };
+import standartTahliller from '../veri/standart-tahliller.json' with { type: 'json' };
 import sikIslemler from '../veri/sik-islemler.json' with { type: 'json' };
 import esAnlamlilar from '../veri/es-anlamlilar.json' with { type: 'json' };
 import type { Kurallar, Secim, Sinif, Sonuc, Veri } from '../motor/tipler.ts';
@@ -12,6 +13,7 @@ import { denetimEski, surumSec, veriYukle, type Dizin } from './veri.ts';
 
 const kurallar: Kurallar = kuralDosyasi;
 const SIK = bolumTahlilleri as unknown as Record<string, [string, string][]>;
+const STANDART = standartTahliller as unknown as [string, string][];
 const ISLEMLER = sikIslemler as unknown as { grup: string; islemler: [string, string][] }[];
 
 const gun = (t: string) => t.split('-').reverse().join('.');
@@ -69,7 +71,11 @@ function odakKoru(is: () => void) {
 function tahlilleriCiz() {
   odakKoru(() => {
     const sik = [...new Set(['bolum', 'ikinci'].flatMap((id) => SIK[$<HTMLSelectElement>(id).value] ?? []).map(([kod]) => kod))];
-    const ek = [...durum.tahliller].filter((k) => !sik.includes(k));
+    const standart = STANDART.map(([kod]) => kod).filter((k) => !sik.includes(k));
+    const ek = [...durum.tahliller].filter((k) => !sik.includes(k) && !standart.includes(k));
+    $('standart').replaceChildren(...standart.map(tahlilSatiri));
+    const secili = standart.filter((k) => durum.tahliller.has(k)).length;
+    $('standartSayi').textContent = secili ? `(${secili} seçili)` : '';
     $('tahliller').replaceChildren(...[...sik, ...ek].map(tahlilSatiri));
     $('ipucu').textContent = sik.length ? 'Bu bölümde sık istenen tahliller. Yapılanları işaretleyin.' : 'Yapılan tahlilleri aşağıdan arayıp işaretleyin.';
     const q = giris('tahlilAra').value;
@@ -112,7 +118,7 @@ function kalemSatiri(ad: string, deger: string) {
 
 function ciz() {
   const islemMi = durum.amac === 'islem';
-  $('amac').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === durum.amac)));
+  for (const [id, v] of [['yer', durum.sinif], ['amac', durum.amac]]) $(id).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   $('kBolum').hidden = $('kTahlil').hidden = islemMi;
   $('kIslem').hidden = $('odaNotu').hidden = !islemMi;
   $('devletAciklama').hidden = islemMi;
@@ -123,6 +129,7 @@ function ciz() {
 
   const esas = sonucAl(durum.sinif);
   const toplam = esas ? esas.ust + esas.katilim : 0;
+  const tavan = (s: Sinif) => { const u = sonucAl(s)!; return u.ust + u.katilim; };
   const kesin = esas?.kesin ?? false;
   const tutarVar = esas !== null && !esas.eksik;
 
@@ -133,6 +140,8 @@ function ciz() {
   else $('ust').append(el('p', tl(toplam), 'big'));
   if (esas && tutarVar) for (const k of esas.kalemler) $('dokum').append(kalemSatiri(k.durum === 'belirsiz' ? `${k.ad} *` : k.ad, k.durum === 'istenemez' ? 'İstenemez' : tl(k.ust)));
   if (tutarVar && esas.katilim) $('dokum').append(kalemSatiri('Muayene katılım payı', tl(esas.katilim)), el('p', durum.sinif === 'VU' ? 'Katılım payı hastanede değil eczanede alınır, emekliyseniz aylığınızdan kesilir.' : 'Emekliyseniz katılım payı hastanede alınmaz, aylığınızdan kesilir.', 'soft small'));
+  const basamakFarki = tutarVar && durum.sinif === 'OH2' ? tavan('OH3') - toplam : 0;
+  if (basamakFarki > 0) $('dokum').append(el('p', `Hastane üçüncü basamaksa (Bakanlık onaylı büyük hastane) üst sınır ${tl(basamakFarki)} artar.`, 'soft small'));
   if (tutarVar && !kesin) $('dokum').append(el('p', '* Olası en yüksek tutar. Duruma göre hiç ilave ücret istenemiyor da olabilir. ALO 170’e sorabilirsiniz.', 'soft small'));
   const istisnai = esas?.kalemler.some((k) => k.kat === 3) ?? false;
   if (istisnai) $('dokum').append(el('p', 'Listede istisnai sayılan işlem var. Onun sınırı 2 değil 3 kattır.', 'soft small'));
@@ -149,14 +158,13 @@ function ciz() {
   m.textContent = '';
   const yaz = (sinif: string, t: string) => { m.classList.add(sinif); m.textContent = t; };
   let fazla = 0;
-  const ucuncu = () => { const u = sonucAl('OH3')!; return u.ust + u.katilim; };
   if (metin.trim()) {
     if (odenen === null) yaz('bad', 'Tutarı rakamla yazın. Örneğin 1500 veya 1500,50');
     else if (!esas) yaz('bad', 'Önce yapılan işlemi seçin.');
     else if (!tutarVar) yaz('bad', 'Bu bölümün tutarı listede olmadığı için karşılaştıramıyoruz. Dilekçeyle SGK’dan inceleme isteyebilirsiniz.');
-    else if ((fazla = odenen - toplam) > 0 && durum.sinif === 'OH2' && odenen <= ucuncu()) yaz('bad', `⚠ Üst sınırdan ${tl(fazla)} fazla görünüyor. Ama hastane üçüncü basamaksa sınırın içinde kalır; danışmadan öğrenin.`);
+    else if ((fazla = odenen - toplam) > 0 && durum.sinif === 'OH2' && odenen <= tavan('OH3')) yaz('bad', `⚠ Üst sınırdan ${tl(fazla)} fazla görünüyor. Ama hastane üçüncü basamaksa sınırın içinde kalır; danışmadan öğrenin.`);
     else if (fazla > 0) {
-      yaz('bad', `⚠ Üst sınırdan ${tl(fazla)} fazla görünüyor. Dilekçeniz hazırlandı.`);
+      yaz('bad', `⚠ Üst sınırdan ${tl(fazla)} fazla görünüyor. Dilekçeniz hazırlandı.${durum.sinif === 'OH2' && odenen <= tavan('VU') ? ' Hastane bir özel üniversiteye bağlı veya onunla anlaşmalıysa önce yukarıdan “Özel üniversite hastanesi”ni seçin.' : ''}`);
       $<HTMLDetailsElement>('ac').open = true;
     }
     else yaz('ok', kesin ? '✓ Üst sınırın içinde görünüyor.' : '✓ Üst sınırın içinde görünüyor. Yıldızlı kalem için hiç ücret istenemiyor da olabilir.');
@@ -231,7 +239,7 @@ async function tarihDegisti() {
 }
 
 function kur() {
-  for (const [kod, ad] of [...Object.values(SIK).flat(), ...ISLEMLER.flatMap((g) => g.islemler)]) adlar.set(kod, ad);
+  for (const [kod, ad] of [...STANDART, ...Object.values(SIK).flat(), ...ISLEMLER.flatMap((g) => g.islemler)]) adlar.set(kod, ad);
   const secici = $<HTMLSelectElement>('bolum');
   const grup = (ad: string, l: Veri['branslar']) => {
     const g = el('optgroup') as HTMLOptGroupElement;
@@ -256,15 +264,16 @@ function kur() {
     tahlilleriCiz();
   };
   bolumleriAyarla();
-  const enCokFark = Math.max(...veri.branslar.map((b) => b.tutar.OH3 - b.tutar.OH2)) * 2 * (1 + kurallar.kdvYuzde / 100);
-  $('yerNotu').textContent = `İki tür özel hastane arasındaki fark muayenede en çok ${Math.round(enCokFark)} TL’dir.`;
   for (const g of ISLEMLER) {
     const ul = el('ul', undefined, 'list');
     ul.append(...g.islemler.map(([kod]) => islemSatiri(kod)));
     $('islemler').append(el('h3', g.grup, 'g'), ul);
   }
 
-  $('yer').addEventListener('change', (o) => { durum.sinif = (o.target as HTMLInputElement).value as Sinif; bolumleriAyarla(); ciz(); });
+  $('yer').addEventListener('click', (o) => {
+    const v = (o.target as HTMLElement).closest('button')?.dataset.v;
+    if (v) { durum.sinif = v as Sinif; bolumleriAyarla(); ciz(); }
+  });
   $('amac').addEventListener('click', (o) => {
     const v = (o.target as HTMLElement).closest('button')?.dataset.v;
     if (v) { durum.amac = v as typeof durum.amac; ciz(); }

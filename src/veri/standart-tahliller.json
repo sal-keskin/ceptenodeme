@@ -1,0 +1,10 @@
+[
+  ["L107020", "Kan sayımı (hemogram)"], ["L107010", "Tam idrar tahlili"], ["905671", "İdrar kültürü"],
+  ["L102890", "Kan şekeri"], ["L102830", "Üç aylık şeker (HbA1c, HPLC)"],
+  ["L104780", "Böbrek testi (kreatinin)"], ["L107420", "Üre"], ["L107460", "Ürik asit"],
+  ["L100300", "Karaciğer testi (ALT)"], ["L101280", "Karaciğer testi (AST)"],
+  ["L104520", "Kolesterol"], ["L107250", "Trigliserit"],
+  ["L106910", "Sodyum"], ["L106150", "Potasyum"], ["L103860", "Kalsiyum"],
+  ["L101850", "İltihap testi (CRP)"], ["L106650", "Sedimantasyon"], ["L107380", "Tiroit testi (TSH)"],
+  ["L102410", "Demir deposu (ferritin)"], ["L107520", "B12 vitamini"], ["L100220", "D vitamini"]
+]

@@ -40,7 +40,7 @@ if (onceki?.ozet !== ozet) {
   const engeller = onceki ? denetle(oku<Veri>(`${HEDEF}/${onceki.dosya}`), yeni) : [];
   if (!yururluk) engeller.push('Yürürlük tarihi kesin okunamadı. Tarihi --yururluk=YYYY-AA-GG ile verin.');
   const kodlar = new Set([...yeni.tahliller, ...yeni.ameliyatlar].map((x) => x.kod));
-  const gerekli = [...Object.values(elle('bolum-tahlilleri') as Record<string, [string, string][]>).flat(), ...(elle('sik-islemler') as { islemler: [string, string][] }[]).flatMap((g) => g.islemler)];
+  const gerekli = [...(elle('standart-tahliller') as [string, string][]), ...Object.values(elle('bolum-tahlilleri') as Record<string, [string, string][]>).flat(), ...(elle('sik-islemler') as { islemler: [string, string][] }[]).flatMap((g) => g.islemler)];
   for (const [kod, ad] of gerekli) if (!kodlar.has(kod)) engeller.push(`Sık kullanılan kayıt listede yok: ${kod} ${ad}`);
 
   if (engeller.length && !process.argv.includes('--onayla')) {

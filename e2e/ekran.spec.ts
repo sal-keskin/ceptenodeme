@@ -7,20 +7,19 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#guncelleme')).toContainText('20');
 });
 
-test('kardiyoloji muayenesi katılım payıyla birlikte, dört yer türünde', async ({ page }) => {
+test('kardiyoloji muayenesi katılım payıyla birlikte, üç yer türünde', async ({ page }) => {
   await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
   await expect(page.locator('#ust')).toHaveText('535,60 TL');
   await expect(page.locator('#dokum')).toContainText('435,60 TL');
-  await page.locator('#yer input[value="OH3"]').check();
-  await expect(page.locator('#ust')).toHaveText('557,60 TL');
-  await page.getByRole('radio', { name: /Tıp merkezi/ }).check();
+  await expect(page.locator('#dokum')).toContainText('üçüncü basamaksa (Bakanlık onaylı büyük hastane) üst sınır 22,00 TL artar');
+  await page.getByRole('button', { name: 'Tıp merkezi' }).click();
   await expect(page.locator('#ust')).toHaveText('487,20 TL');
-  await page.getByRole('radio', { name: /Vakıf üniversitesi/ }).check();
+  await page.getByRole('button', { name: 'Özel üniversite hastanesi' }).click();
   await expect(page.locator('#ust')).toHaveText('1.037,20 TL');
   await expect(page.locator('#dokum')).toContainText('eczanede alınır');
   await page.locator('#bolum').selectOption({ label: 'Spor Hekimliği' });
   await expect(page.locator('#ust')).toHaveText('810,60 TL');
-  await page.locator('#yer input[value="OH2"]').check();
+  await page.getByRole('button', { name: 'Özel hastane', exact: true }).click();
   await expect(page.locator('#bolum option:checked')).not.toHaveText('Spor Hekimliği');
 });
 
@@ -30,7 +29,7 @@ test('küçük fazlalıkta üçüncü basamak olasılığı hatırlatılır, dil
   await expect(page.locator('#denetim')).toContainText('üçüncü basamaksa');
   await expect(page.locator('#doc')).toBeHidden();
   await page.locator('#odenen').fill('600');
-  await expect(page.locator('#denetim')).toContainText('64,40 TL fazla görünüyor. Dilekçeniz hazırlandı.');
+  await expect(page.locator('#denetim')).toContainText('64,40 TL fazla görünüyor. Dilekçeniz hazırlandı. Hastane bir özel üniversiteye bağlı');
 });
 
 test('ikinci bölüm ve listede olmayan tetkik eklenir', async ({ page }) => {
@@ -50,6 +49,20 @@ test('bölüm değişince tahlil listesi değişir', async ({ page }) => {
   await page.locator('#bolum').selectOption({ label: 'Göz Hastalıkları' });
   await expect(page.locator('#tahliller')).toContainText('Göz tomografisi');
   await expect(page.locator('#tahliller')).not.toContainText('EKG');
+});
+
+test('standart kan ve idrar tahlilleri her bölümde eklenir, yinelenmez', async ({ page }) => {
+  await page.locator('#bolum').selectOption({ label: 'Göz Hastalıkları' });
+  await page.getByText('Standart kan ve idrar tahlilleri').click();
+  await expect(page.locator('#standart li')).toHaveCount(21);
+  await page.locator('#standart').getByLabel(/Tam idrar/).check();
+  await page.locator('#standart').getByLabel(/D vitamini/).check();
+  await expect(page.locator('#standartSayi')).toHaveText('(2 seçili)');
+  await expect(page.locator('#dokum')).toContainText('Tam idrar tahliliİstenemez');
+  await expect(page.locator('#dokum')).toContainText('D vitamini291,54 TL');
+  await page.locator('#bolum').selectOption({ label: 'İç Hastalıkları' });
+  await expect(page.locator('#standart')).not.toContainText('hemogram');
+  await expect(page.locator('#tahliller')).toContainText('hemogram');
 });
 
 test('sezaryende fazla ödeme dilekçeyi hazırlar', async ({ page }) => {
@@ -107,11 +120,12 @@ for (const genislik of [375, 1280])
   test(`${genislik} px: taşma ve erişilebilirlik sorunu yok`, async ({ page }) => {
     await page.setViewportSize({ width: genislik, height: 800 });
     await page.locator('#bolum').selectOption({ label: 'Plastik, Rekonstrüktif ve Estetik Cerrahi' });
-    for (const t of ['Tetkik veya ikinci bölüm ekle', 'Aynı hesabı SGK ekranında yapın', 'İlave ücret hiç alınamayan durumlar']) await page.getByText(t).click();
+    for (const t of ['Standart kan ve idrar tahlilleri', 'Tetkik veya ikinci bölüm ekle', 'Aynı hesabı SGK ekranında yapın', 'İlave ücret hiç alınamayan durumlar']) await page.getByText(t).click();
     await page.locator('#tahlilAra').fill('MR');
     for (let i = 0; i < 5; i++) await page.locator('#tahlilSonuc input').nth(i).check();
     await page.getByText('Dilekçe örneğini göster').click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.locator('.list label').evaluateAll((l) => l.filter((x) => x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
     const oran = await page.locator('figure img').evaluate((i: HTMLImageElement) => i.clientWidth / i.clientHeight / (i.naturalWidth / i.naturalHeight));
     expect(oran).toBeCloseTo(1, 1);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

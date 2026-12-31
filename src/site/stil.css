@@ -10,8 +10,6 @@ p{margin:0 0 12px}.soft{color:var(--soft)}.small{font-size:.9375rem}
 .rozet{background:#e4f0ff;border:1px solid #b9d7f8;color:#0b3f78;border-radius:999px;padding:7px 14px;font-size:1rem;line-height:1.3}.rozet b{white-space:nowrap}
 .rozet.eski{background:#fff3d6;border-color:#e6c66b;color:#5f4300}
 a.btn{display:block;text-align:center;text-decoration:none}
-.yerler label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.yerler label:first-child{border-top:0;padding-top:0}
-.yerler input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue);flex:none}.yerler b,.yerler small{display:block}.yerler small{font-size:.9375rem;color:var(--soft)}
 .ek{margin:8px 0 0}.ek>summary{display:inline-flex;gap:8px;font-size:1rem;font-weight:600;color:var(--blue);border:1px solid #b9d7f8;border-radius:12px;padding:8px 14px}.ek>summary::after,.ek[open]>summary::after{content:none}.ek>summary::before{content:"+";font-size:1.25rem;line-height:1}.ek[open]>summary::before{content:"−"}
 .ek>label:not(.secenek){display:block;margin:12px 0 6px}
 #sgkSecim b{white-space:normal;text-align:right}
@@ -47,8 +45,9 @@ select,input[type=text],input[type=date]{width:100%;min-height:48px;border:1px s
 summary{font-size:1.375rem;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--blue);font-weight:400;font-size:1.75rem}details[open]>summary::after{content:"−"}details[open]>summary{margin-bottom:8px}details ul{margin:0;padding-left:20px}
 figure{margin:0 0 16px}figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;display:block}figcaption{font-size:.9375rem;color:var(--soft);margin-top:8px}
 .links a{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--line);color:var(--blue);text-decoration:none;padding:8px 0}.links a:first-child{border-top:0}
+@media(max-width:480px){.list label{flex-wrap:wrap;gap:0 12px}.list label>span:not(.tag){flex:1 1 0}.list .tag{flex:1 0 100%!important;text-align:left;padding-left:34px}}
 @media(max-width:420px){.f,.acts{grid-template-columns:1fr}}
 @media print{body{background:#fff}main>*:not(#pet),#ac>*:not(#doc){display:none!important}#pet,#doc{border:0;padding:0}}
 .secenek{display:flex;gap:12px;align-items:center;min-height:44px;margin:0 0 12px;cursor:pointer}.secenek input{width:22px;height:22px;accent-color:var(--blue);flex:none}
-.seg.uc{grid-template-columns:1fr 1fr 1fr}
+.seg.uc{grid-template-columns:1fr 1fr 1fr}.seg.uc button{padding:9px 8px;line-height:1.3}
 .alt{margin:16px 0 0}
