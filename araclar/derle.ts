@@ -32,7 +32,7 @@ export function derle(h: HamListeler, e: ElleDosyalar): Omit<Veri, 'yururluk' | 
     const ayri = a2Kod.has(x.kod) || a2Baslik.has(baslikAnahtari(x.baslik));
     const durum = ayri ? 'ayri' : c || haric.has(x.kod) ? 'belirsiz' : dahilKod.has(x.kod) || dahilBaslik.has(baslikAnahtari(x.baslik)) ? 'dahil' : null;
     if (durum === null) continue;
-    tahliller.push({ kod: x.kod, ad: x.ad, puan: !c ? x.puan : ayri ? c.puan : Math.max(c.puan, x.puan), durum, kat: temelKat(x.kod) });
+    tahliller.push({ kod: x.kod, ad: x.ad, puan: !c ? x.puan : ayri ? c.puan : Math.max(c.puan, x.puan), ...(c?.yildiz ? { yildiz: true as const } : {}), durum, kat: temelKat(x.kod) });
   }
 
   // Türkçe küçük harfe çevirmeden /i bayrağı "KONJENİTAL" sözcüğünü kaçırır.
@@ -43,11 +43,11 @@ export function derle(h: HamListeler, e: ElleDosyalar): Omit<Veri, 'yururluk' | 
       : icinde(x.kod, e.araliklar.sifir) ? 0
       : icinde(x.kod, e.araliklar.belirsiz) || belirsizMi(`${x.ad} ${x.baslik}`) ? null
       : 2;
-    return { kod: x.kod, ad: x.ad, puan: x.puan, kat };
+    return { kod: x.kod, ad: x.ad, puan: x.puan, ...(x.yildiz ? { yildiz: true as const } : {}), kat };
   });
 
   const ikinci = h.ekB.find((x) => x.kod === '520030');
   if (!ikinci) throw new Error('EK-2/B listesinde 520030 (normal poliklinik muayenesi) yok');
 
-  return { ikinciMuayenePuani: ikinci.puan, branslar: h.branslar.map((b) => ({ kod: b.kod, ad: b.ad, tutar: { OH2: b.OH2, OH3: b.OH3, OTM: b.OTM } })), tahliller, ameliyatlar };
+  return { ikinciMuayenePuani: ikinci.puan, branslar: h.branslar.map((b) => ({ kod: b.kod, ad: b.ad, tutar: { OH2: b.OH2, OH3: b.OH3, OTM: b.OTM, VU: b.VU } })), tahliller, ameliyatlar };
 }

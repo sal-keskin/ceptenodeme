@@ -14,7 +14,7 @@ Site: https://sal-keskin.github.io/ceptenodeme/
 
 ## Kapsam dışı
 
-Vakıf üniversiteleri, aynı seansta birden çok ameliyat, oda ücreti ve diş tedavileri.
+Aynı seansta birden çok ameliyat, oda ücreti ve diş tedavileri.
 
 ## Komutlar
 

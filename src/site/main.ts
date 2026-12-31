@@ -117,7 +117,7 @@ function ciz() {
   $('kIslem').hidden = $('odaNotu').hidden = !islemMi;
   $('devletAciklama').hidden = islemMi;
 
-  const yerAdi = durum.sinif === 'OTM' ? 'Tıp merkezinde' : 'Özel hastanede';
+  const yerAdi = { OH2: 'Özel hastanede', OH3: 'Özel hastanede', OTM: 'Tıp merkezinde', VU: 'Vakıf üniversitesi hastanesinde' }[durum.sinif];
   $('qSonuc').textContent = islemMi ? 'En fazla istenebilecek ilave ücret' : `${yerAdi} en fazla ödemeniz gereken tutar`;
   $('qOdenen').textContent = islemMi ? 'Sizden ne kadar ilave ücret alındı?' : 'Toplam ne kadar ödediniz?';
 
@@ -132,7 +132,7 @@ function ciz() {
   else if (!tutarVar) $('ust').append(el('p', 'ALO 170’e sorun', 'big'), el('p', 'Bu bölümün tutarı resmî listede yok.'));
   else $('ust').append(el('p', tl(toplam), 'big'));
   if (esas && tutarVar) for (const k of esas.kalemler) $('dokum').append(kalemSatiri(k.durum === 'belirsiz' ? `${k.ad} *` : k.ad, k.durum === 'istenemez' ? 'İstenemez' : tl(k.ust)));
-  if (tutarVar && esas.katilim) $('dokum').append(kalemSatiri('Muayene katılım payı', tl(esas.katilim)), el('p', 'Emekliyseniz katılım payı hastanede alınmaz, aylığınızdan kesilir.', 'soft small'));
+  if (tutarVar && esas.katilim) $('dokum').append(kalemSatiri('Muayene katılım payı', tl(esas.katilim)), el('p', durum.sinif === 'VU' ? 'Katılım payı hastanede değil eczanede alınır, emekliyseniz aylığınızdan kesilir.' : 'Emekliyseniz katılım payı hastanede alınmaz, aylığınızdan kesilir.', 'soft small'));
   if (tutarVar && !kesin) $('dokum').append(el('p', '* Olası en yüksek tutar. Duruma göre hiç ilave ücret istenemiyor da olabilir. ALO 170’e sorabilirsiniz.', 'soft small'));
   const istisnai = esas?.kalemler.some((k) => k.kat === 3) ?? false;
   if (istisnai) $('dokum').append(el('p', 'Listede istisnai sayılan işlem var. Onun sınırı 2 değil 3 kattır.', 'soft small'));
@@ -167,7 +167,7 @@ function ciz() {
 
 function sgkCiz() {
   const islemMi = durum.amac === 'islem';
-  const s = sgkSecimi({ yer: durum.sinif === 'OTM' ? 'tip-merkezi' : 'hastane', amac: durum.amac, brans: $<HTMLSelectElement>('bolum').value, tahliller: [...durum.tahliller], islem: durum.islem }, veri);
+  const s = sgkSecimi({ yer: durum.sinif, amac: durum.amac, brans: $<HTMLSelectElement>('bolum').value, tahliller: [...durum.tahliller], islem: durum.islem }, veri);
   $('sgkBos').hidden = !!s;
   $('sgkAdimlar').hidden = $('sgkNot').hidden = !s;
   if (!s) return;
@@ -183,6 +183,7 @@ function sgkCiz() {
   }
   $('sgkNot').textContent = 'SGK ekranı istisnai işlemleri ve ilave ücret alınamayan durumları hesaba katmaz.'
     + (durum.sinif === 'OH3' ? ' Basamak da sormaz, ikinci basamak tutarını gösterir.' : '')
+    + (durum.sinif === 'VU' ? ' Vakıf üniversitesi tarifesini de henüz göstermiyor, orada daha düşük tutar çıkabilir.' : '')
     + ($<HTMLSelectElement>('ikinci').value && !islemMi ? ' İkinci bölüm orada seçilemez.' : '');
 }
 
@@ -243,9 +244,18 @@ function kur() {
   for (const x of [secici, ikinci]) x.append(grup('Sık gidilen bölümler', sirali.filter((b) => SIK[b.kod])), grup('Diğer bölümler', sirali.filter((b) => !SIK[b.kod])));
   const ayniyiKapat = () => {
     if (ikinci.value === secici.value) ikinci.value = '';
-    for (const o of ikinci.options) o.disabled = o.value === secici.value;
+    for (const o of ikinci.options) o.hidden = o.disabled = o.value === secici.value || yok(o.value);
   };
-  ayniyiKapat();
+  /** Bazı bölümlerin tutarı yalnız vakıf üniversitesinde var (örneğin spor hekimliği). */
+  const yok = (kod: string) => kod !== '' && !veri.branslar.find((b) => b.kod === kod)!.tutar[durum.sinif];
+  const bolumleriAyarla = () => {
+    for (const o of secici.options) o.hidden = o.disabled = yok(o.value);
+    if (yok(ikinci.value)) ikinci.value = '';
+    if (yok(secici.value)) { secici.value = [...secici.options].find((o) => !o.disabled)!.value; durum.tahliller.clear(); }
+    ayniyiKapat();
+    tahlilleriCiz();
+  };
+  bolumleriAyarla();
   const enCokFark = Math.max(...veri.branslar.map((b) => b.tutar.OH3 - b.tutar.OH2)) * 2 * (1 + kurallar.kdvYuzde / 100);
   $('yerNotu').textContent = `İki tür özel hastane arasındaki fark muayenede en çok ${Math.round(enCokFark)} TL’dir.`;
   for (const g of ISLEMLER) {
@@ -254,7 +264,7 @@ function kur() {
     $('islemler').append(el('h3', g.grup, 'g'), ul);
   }
 
-  $('yer').addEventListener('change', (o) => { durum.sinif = (o.target as HTMLInputElement).value as Sinif; ciz(); });
+  $('yer').addEventListener('change', (o) => { durum.sinif = (o.target as HTMLInputElement).value as Sinif; bolumleriAyarla(); ciz(); });
   $('amac').addEventListener('click', (o) => {
     const v = (o.target as HTMLElement).closest('button')?.dataset.v;
     if (v) { durum.amac = v as typeof durum.amac; ciz(); }

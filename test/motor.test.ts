@@ -32,6 +32,15 @@ test('aynı gün ikinci bölüm normal poliklinik bedelinden hesaplanır, sıra 
   assert.deepEqual([s.ust, s.katilim, s.kesin], [62421, 20000, true]);
   assert.equal(hesapla(secim({ brans: '2900', ikinciBrans: '1100' }), veri, k).ust, 62421);
 });
+test('vakıf üniversitesi: kendi muayene tutarı, tetkikte %10, yıldızlı işlemde %30', () => {
+  assert.equal(hesapla(secim({ sinif: 'VU' }), veri, k).ust, 93720);
+  // 889,88 × 1,1 = 978,87; × 0,593 = 580,46; × 2,2 = 1.277,01
+  assert.equal(hesapla(secim({ sinif: 'VU', tahliller: ['700610'] }), veri, k).kalemler[1].ust, 127701);
+  // 8995,48 × 1,3 = 11694,12; × 0,593 = 6934,61; × 2,2 = 15.256,14
+  assert.equal(hesapla(secim({ sinif: 'VU', amac: 'islem', islem: 'P619930' }), veri, k).ust, 1525614);
+  assert.equal(hesapla(secim({ sinif: 'VU', amac: 'islem', islem: 'P617341' }), veri, k).ust, 1546568);
+  assert.equal(hesapla(secim({ sinif: 'OH3', amac: 'islem', islem: 'P619930' }), veri, k).ust, 1173548);
+});
 test('katılım payı yalnız muayenede vardır', () => {
   assert.equal(hesapla(secim({}), veri, k).katilim, 10000);
   assert.equal(hesapla(secim({ amac: 'islem', islem: 'P619930' }), veri, k).katilim, 0);

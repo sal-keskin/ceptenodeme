@@ -7,14 +7,21 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#guncelleme')).toContainText('20');
 });
 
-test('kardiyoloji muayenesi katılım payıyla birlikte, üç yer türünde', async ({ page }) => {
+test('kardiyoloji muayenesi katılım payıyla birlikte, dört yer türünde', async ({ page }) => {
   await page.locator('#bolum').selectOption({ label: 'Kardiyoloji' });
   await expect(page.locator('#ust')).toHaveText('535,60 TL');
   await expect(page.locator('#dokum')).toContainText('435,60 TL');
-  await page.getByRole('radio', { name: /Üçüncü basamak/ }).check();
+  await page.locator('#yer input[value="OH3"]').check();
   await expect(page.locator('#ust')).toHaveText('557,60 TL');
   await page.getByRole('radio', { name: /Tıp merkezi/ }).check();
   await expect(page.locator('#ust')).toHaveText('487,20 TL');
+  await page.getByRole('radio', { name: /Vakıf üniversitesi/ }).check();
+  await expect(page.locator('#ust')).toHaveText('1.037,20 TL');
+  await expect(page.locator('#dokum')).toContainText('eczanede alınır');
+  await page.locator('#bolum').selectOption({ label: 'Spor Hekimliği' });
+  await expect(page.locator('#ust')).toHaveText('810,60 TL');
+  await page.locator('#yer input[value="OH2"]').check();
+  await expect(page.locator('#bolum option:checked')).not.toHaveText('Spor Hekimliği');
 });
 
 test('küçük fazlalıkta üçüncü basamak olasılığı hatırlatılır, dilekçe açılmaz', async ({ page }) => {

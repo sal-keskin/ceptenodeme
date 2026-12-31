@@ -16,12 +16,16 @@ test('başlık izlenir, mülga satır atlanır', () => {
   ], 3);
   assert.deepEqual(r, [{ kod: 'R103410', ad: 'MRG, Lomber vertebra, kontrastsız', puan: 721.82, baslik: '8.3.2. MANYETİK REZONANS GÖRÜNTÜLEME (MRG)' }]);
 });
+test('EK-2/C (*) işareti okunur', () => {
+  const r = islemleriOku([['', 'P619930', 'Sezaryen', '', 'C', '*', '8995.48'], ['', 'P600040', 'x', '', 'C', '', '5']], 5, 4);
+  assert.deepEqual(r.map((x) => x.yildiz), [true, undefined]);
+});
 test('puanı okunamayan satır sessizce geçilmez', () => {
   assert.throws(() => islemleriOku([['', '700600', 'Eko', '', 'yok']], 3), /Puan okunamadı: 700600/);
 });
 test('bölümler sütun adına göre okunur', () => {
-  const r = branslariOku([['KODU', 'UZMANLIK DALLARI', 'ÖH3', 'ÖH2', 'ÖTM'], ['1100', 'Kardiyoloji', '208', '198', '176'], ['4400', 'Acil Tıp', '*', '*', '*']]);
-  assert.deepEqual(r, [{ kod: '1100', ad: 'Kardiyoloji', OH2: 198, OH3: 208, OTM: 176 }]);
+  const r = branslariOku([['KODU', 'UZMANLIK DALLARI', 'U2', 'ÖH3', 'ÖH2', 'ÖTM'], ['1100', 'Kardiyoloji', '426', '208', '198', '176'], ['4400', 'Acil Tıp', '*', '*', '*', '*']]);
+  assert.deepEqual(r, [{ kod: '1100', ad: 'Kardiyoloji', OH2: 198, OH3: 208, OTM: 176, VU: 426 }]);
 });
 test('EK-2/A-2 hem kod hem başlık verir', () => {
   assert.deepEqual(ekA2Oku([['', '700610', 'TEE'], ['', '', 'SUT eki EK-2/B Listesinde yer alan "8.3.1. BİLGİSAYARLI TOMOGRAFİ (BT)" başlığındaki tetkikler']]),

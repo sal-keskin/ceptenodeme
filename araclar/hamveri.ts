@@ -9,7 +9,7 @@ export function hamListeleriOku(zip: Uint8Array): { ham: HamListeler; sayfalar: 
   const s = (k: keyof typeof DESEN) => sayfaOku(dosyaBul(d, DESEN[k]));
   const [A, A2, B, C, G, I] = [s('A'), s('A2'), s('B'), s('C'), s('G'), s('istisnai')];
   return {
-    ham: { branslar: branslariOku(A), ekB: islemleriOku(B, 3), ekC: islemleriOku(C, 5), ekA2: ekA2Oku(A2), istisnai: kodListesi(I), ucretsiz: kodListesi(G) },
+    ham: { branslar: branslariOku(A), ekB: islemleriOku(B, 3), ekC: islemleriOku(C, 5, 4), ekA2: ekA2Oku(A2), istisnai: kodListesi(I), ucretsiz: kodListesi(G) },
     sayfalar: [A, A2, B, C, G, I],
   };
 }

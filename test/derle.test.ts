@@ -8,7 +8,7 @@ const elle: ElleDosyalar = { tahlilBasliklari: oku('tahlil-basliklari'), baslikE
 const b = (kod: string, baslik: string, puan = 100) => ({ kod, ad: kod, puan, baslik });
 
 const v = derle({
-  branslar: [{ kod: '1100', ad: 'Kardiyoloji', OH2: 198, OH3: 208, OTM: 176 }],
+  branslar: [{ kod: '1100', ad: 'Kardiyoloji', OH2: 198, OH3: 208, OTM: 176, VU: 426 }],
   ekB: [b('520030', 'HEKİM MUAYENELERİ', 144.57), b('700600', 'EKOKARDİYOGRAFİ'), b('700610', 'EKOKARDİYOGRAFİ'), b('R103410', '8.3.2. MANYETİK REZONANS GÖRÜNTÜLEME (MRG)'), b('L108290', 'Spesifik IgE'), b('700810', 'TANISAL KALP KATETERİZASYONU'), b('608310', 'TRAKEA VE BRONŞ'), b('701281', '7.4. SİNDİRİM SİSTEMİ'), b('600230', 'DERİ')],
   ekC: [b('P700810', 'TANISAL KALP KATETERİZASYONU'), b('P608310', 'TRAKEA VE BRONŞ', 777), b('P619930', 'DOĞUM İŞLEM PUANLARI'), b('P604910', 'KORONER ARTER'), b('P617341', 'İRİS VE LENS'), b('P600040', 'DERİ'), b('P612150', 'KONJENİTAL ANOMALİLER')],
   ekA2: { kodlar: ['700610', '608310', '701281'], basliklar: ['8.3.2. MANYETİK REZONANS GÖRÜNTÜLEME (MRG)', 'Alerji Testleri'] },

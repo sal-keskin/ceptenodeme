@@ -1,11 +1,12 @@
-export type Sinif = 'OH2' | 'OH3' | 'OTM';
+/** VU: vakıf üniversitesi hastanesi (EK-2/A'da U2, aynı tutarlı PÖH-3 dahil). */
+export type Sinif = 'OH2' | 'OH3' | 'OTM' | 'VU';
 
 /** Üst sınır katsayısı. null: güvenle hesaplanamıyor. */
 export type Kat = 0 | 2 | 3 | null;
 
 export interface Brans { kod: string; ad: string; tutar: Record<Sinif, number> }
-export interface Tahlil { kod: string; ad: string; puan: number; durum: 'ayri' | 'dahil' | 'belirsiz'; kat: Kat }
-export interface Ameliyat { kod: string; ad: string; puan: number; kat: Kat }
+export interface Tahlil { kod: string; ad: string; puan: number; /** EK-2/C karşılığı (*) işaretli: VU'da %30 ilave. */ yildiz?: true; durum: 'ayri' | 'dahil' | 'belirsiz'; kat: Kat }
+export interface Ameliyat { kod: string; ad: string; puan: number; yildiz?: true; kat: Kat }
 
 export interface Veri {
   yururluk: string;

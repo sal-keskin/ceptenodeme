@@ -18,8 +18,11 @@ export function denetle(eski: Veri, yeni: Veri): string[] {
   const puan = (l: { kod: string; puan: number }[]) => new Map(l.map((x) => [x.kod, x.puan]));
   karsilastir('Tahlil', puan(eski.tahliller), puan(yeni.tahliller), g);
   karsilastir('İşlem', puan(eski.ameliyatlar), puan(yeni.ameliyatlar), g);
-  for (const s of ['OH2', 'OH3', 'OTM'] as const)
+  for (const s of ['OH2', 'OH3', 'OTM', 'VU'] as const)
     karsilastir(`Muayene ${s}`, new Map(eski.branslar.map((b) => [b.kod, b.tutar[s]])), new Map(yeni.branslar.map((b) => [b.kod, b.tutar[s]])), g);
+
+  const yildiz = (v: Veri) => v.ameliyatlar.filter((x) => x.yildiz).length;
+  if (yildiz(eski) && Math.abs(yildiz(yeni) - yildiz(eski)) / yildiz(eski) > EN_COK_SAYI_FARKI) g.push(`(*) işaretli işlem sayısı ${yildiz(eski)} iken ${yildiz(yeni)} oldu`);
 
   const yeniDurum = new Map(yeni.tahliller.map((t) => [t.kod, t.durum]));
   const dusen = eski.tahliller.filter((t) => t.durum === 'ayri' && yeniDurum.has(t.kod) && yeniDurum.get(t.kod) !== 'ayri');
