@@ -1,38 +1,44 @@
 import type { Kalem, Kat, Kurallar, Secim, Sinif, Sonuc, Veri } from './tipler.ts';
-import { islemKurus, muayeneKurus } from './para.ts';
+import { islemKdvsiz } from './para.ts';
 
-function kalem(ad: string, sgk: number, kat: Kat): Kalem {
-  if (kat === null) return { ad, durum: 'belirsiz', ust: 0, kat };
-  if (kat === 0) return { ad, durum: 'istenemez', ust: 0, kat };
-  return { ad, durum: 'tutar', ust: sgk * kat, kat };
+/** `tam`: üst sınırın yuvarlanmamış hâli, kuruşun yüzde biri. SGK toplamı bunlardan alır. */
+interface Hesap { kalem: Kalem; tam: number }
+
+/** SGK gibi: KDV ve kat uygulanır, yuvarlama en sonda bir kez yapılır. */
+function kalem(ad: string, kdvsiz: number, kat: Kat, k: Kurallar): Hesap {
+  if (kat === null) return { kalem: { ad, durum: 'belirsiz', ust: 0, kat }, tam: 0 };
+  if (kat === 0) return { kalem: { ad, durum: 'istenemez', ust: 0, kat }, tam: 0 };
+  const tam = kdvsiz * (100 + k.kdvYuzde) * kat;
+  return { kalem: { ad, durum: 'tutar', ust: Math.round(tam / 100), kat }, tam };
 }
 
-function muayene(s: Secim, veri: Veri, k: Kurallar): Kalem {
+function muayene(s: Secim, veri: Veri, k: Kurallar): Hesap {
   const brans = veri.branslar.find((b) => b.kod === s.brans);
   if (!brans) throw new Error(`Bölüm bulunamadı: ${s.brans}`);
   const tutar = brans.tutar[s.sinif];
-  return kalem('Muayene', muayeneKurus(tutar, k), s.tekrar || tutar === 0 ? null : 2);
+  return kalem('Muayene', Math.round(tutar * 100), s.tekrar || tutar === 0 ? null : 2, k);
 }
 
 export function hesapla(s: Secim, veri: Veri, k: Kurallar): Sonuc {
-  let kalemler: Kalem[];
+  let hesaplar: Hesap[];
   if (s.amac === 'islem') {
     const a = veri.ameliyatlar.find((x) => x.kod === s.islem);
     if (!a) throw new Error(`İşlem bulunamadı: ${s.islem}`);
-    kalemler = [kalem(a.ad, islemKurus(a.puan, k), a.kat)];
+    hesaplar = [kalem(a.ad, islemKdvsiz(a.puan, k), a.kat, k)];
   } else {
-    kalemler = [muayene(s, veri, k)];
+    hesaplar = [muayene(s, veri, k)];
     for (const kod of s.tahliller) {
       const t = veri.tahliller.find((x) => x.kod === kod);
       if (!t) throw new Error(`Tahlil bulunamadı: ${kod}`);
       const kat: Kat = t.durum === 'dahil' ? 0 : t.durum === 'belirsiz' ? null : t.kat;
-      kalemler.push(kalem(t.ad, islemKurus(t.puan, k), kat));
+      hesaplar.push(kalem(t.ad, islemKdvsiz(t.puan, k), kat, k));
     }
   }
-  if (s.muaf) kalemler = kalemler.map((x) => ({ ...x, durum: 'istenemez', ust: 0, kat: 0 }));
+  if (s.muaf) hesaplar = hesaplar.map((x) => ({ kalem: { ...x.kalem, durum: 'istenemez', ust: 0, kat: 0 }, tam: 0 }));
+  const kalemler = hesaplar.map((x) => x.kalem);
   return {
     kalemler,
-    ust: kalemler.reduce((t, x) => t + x.ust, 0),
+    ust: Math.round(hesaplar.reduce((t, x) => t + x.tam, 0) / 100),
     kesin: kalemler.every((x) => x.durum !== 'belirsiz'),
   };
 }

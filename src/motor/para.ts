@@ -5,10 +5,14 @@ export function muayeneKurus(tl: number, k: Kurallar): number {
   return Math.round(tl * (100 + k.kdvYuzde));
 }
 
-/** K2: puan × katsayı iki basamakta kesilir, sonra KDV eklenip yuvarlanır. */
+/** K2: puan iki basamağa yuvarlanır, katsayıyla çarpılıp iki basamakta kesilir. KDV'siz kuruş döner. */
+export function islemKdvsiz(puan: number, k: Kurallar): number {
+  return Math.floor(Math.round(puan * 100 + 1e-6) * k.katsayi + 1e-6);
+}
+
+/** SGK'nın hastaneye ödediği tutar. */
 export function islemKurus(puan: number, k: Kurallar): number {
-  const kesik = Math.floor(puan * k.katsayi * 100 + 1e-6);
-  return Math.round((kesik * (100 + k.kdvYuzde)) / 100);
+  return Math.round((islemKdvsiz(puan, k) * (100 + k.kdvYuzde)) / 100);
 }
 
 export function tl(kurus: number): string {

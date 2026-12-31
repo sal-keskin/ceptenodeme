@@ -1,0 +1,26 @@
+{
+  "tarih": "2026-12-31",
+  "muayeneler": [
+    ["1100", "OH2", "Kardiyoloji", "217,80", "435,60"], ["1000", "OH2", "İç Hastalıkları", "185,90", "371,80"],
+    ["3000", "OH2", "Kadın Hastalıkları ve Doğum", "198,00", "396,00"], ["1500", "OH2", "Çocuk Sağlığı ve Hastalıkları", "168,30", "336,60"],
+    ["2900", "OH2", "Göz Hastalıkları", "155,10", "310,20"], ["2800", "OTM", "Kulak-Burun-Boğaz Hastalıkları", "149,60", "299,20"],
+    ["2600", "OTM", "Ortopedi ve Travmatoloji", "149,60", "299,20"], ["1300", "OTM", "Nöroloji", "181,50", "363,00"],
+    ["2700", "OTM", "Üroloji", "159,50", "319,00"], ["1171", "OTM", "Göğüs Hastalıkları", "159,50", "319,00"]
+  ],
+  "tahliller": [
+    ["700540", "24 saat EKG kaydı (Holter)", "366,82", "733,63"], ["700470", "Ambulatuar kan basıncı ölçümü (24 saat)", "326,48", "652,96"],
+    ["700610", "Transözefajiyal ekokardiyografi", "580,46", "1.160,92"], ["L102830", "Glike hemoglobin (Hb A1c) (HPLC)", "123,13", "246,27"],
+    ["L100220", "25-Hidroksi vitamin D", "145,77", "291,54"], ["909340", "Servikal veya vajinal sitoloji", "77,74", "155,47"],
+    ["L103620", "İkili test (PAPP-A+Serbest/total beta HCG)", "153,56", "307,12"], ["803710", "Obstetrik renkli Doppler US", "178,17", "356,33"],
+    ["802130", "Histerosalpingografi (HSG)", "316,99", "633,97"], ["703650", "Fluorescein Fundus Anjiyografi (FFA), iki göz", "896,81", "1.793,62"],
+    ["R100320", "BT, Paranazal sinüs", "398,34", "796,69"], ["703991", "Videonistagmografi (VNG)", "120,86", "241,71"],
+    ["R103410", "MRG, Lomber vertebra, kontrastsız", "470,83", "941,67"], ["703020", "Rutin EEG (Çocuk-büyük)", "242,12", "484,24"],
+    ["803680", "Karotis renkli Doppler US (Tek, bilateral)", "153,56", "307,12"]
+  ],
+  "kardiyolojiVe15TahlilToplami": "9.538,87",
+  "islemler": [
+    ["P619930", "Sezaryen", "5.867,74", "11.735,48"], ["P619921", "Normal vajinal doğum (İlk doğum)", "28.252,20", "56.504,40"],
+    ["P621071", "Sünnet", "901,26", "1.802,53"], ["P603080", "Tonsillektomi", "7.992,70", "15.985,40"],
+    ["P610131", "Appendektomi, laparoskopik", "9.500,16", "19.000,32"]
+  ]
+}

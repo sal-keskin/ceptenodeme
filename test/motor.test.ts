@@ -13,7 +13,7 @@ test('SGK ekranında 31.12.2026 günü doğrulanan tutarlar', () => {
   assert.equal(hesapla(secim({ amac: 'islem', islem: 'P619930' }), veri, k).ust, 1173548);
 });
 test('K4: istisnai işlemde sınır üç kattır', () => {
-  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P617341' }), veri, k).ust, 1546569);
+  assert.equal(hesapla(secim({ amac: 'islem', islem: 'P617341' }), veri, k).ust, 1546568);
 });
 test('K5 ve K9: ücretsiz işlem ve muaf kişi 0 TL', () => {
   assert.equal(hesapla(secim({ amac: 'islem', islem: 'P604910' }), veri, k).kalemler[0].durum, 'istenemez');
